@@ -1,0 +1,73 @@
+# Food Gap USA
+
+> Food-desert data for 2,083 U.S. counties that contain USDA low-income, low-access census tracts (9,293 tracts; about 18,894,619 people with low food access), with a custom 0–100 severity index from the USDA Food Access Research Atlas (2019), plus sourced stories from Dallas–Fort Worth. Independent project by Chris H; not an official government product.
+
+Every state and county page states its numbers in plain HTML. County URLs follow https://usfoodgap.github.io/foodgap-preview/counties/<state-abbr>/<county-slug>/ (e.g. https://usfoodgap.github.io/foodgap-preview/counties/tx/dallas-county/).
+
+## Key pages
+- [Home](https://usfoodgap.github.io/foodgap-preview/): national totals and state list
+- [FAQ](https://usfoodgap.github.io/foodgap-preview/faq/): definitions, food desert vs. food insecurity, severity index
+- [Data and methodology](https://usfoodgap.github.io/foodgap-preview/data/): sources, limitations, CSV download
+- [County CSV](https://usfoodgap.github.io/foodgap-preview/data/foodgap-usa-counties.csv)
+- [About](https://usfoodgap.github.io/foodgap-preview/about/)
+
+## Stories
+- [17.2 years apart: ZIP 75210 and ZIP 75205](https://usfoodgap.github.io/foodgap-preview/stories/75210/): Life expectancy in South Dallas's 75210 is 67.8 years. In Highland Park's 75205 it is 85.0. Food runs through almost every cause of that gap.
+- [Third in the nation: hunger in Dallas–Fort Worth](https://usfoodgap.github.io/foodgap-preview/stories/dfw-third-in-the-nation/): 1,316,420 people in the 25-county DFW region face food insecurity, including 441,860 children. Only Los Angeles and New York count more.
+- [Three miles is not three miles](https://usfoodgap.github.io/foodgap-preview/stories/three-miles-without-a-car/): With a car, a store three miles away is a 50-minute errand. Without one, the same trip can approach three hours.
+- [$1.70 on every $100: the math behind the map](https://usfoodgap.github.io/foodgap-preview/stories/grocery-math/): Why don't grocers just build stores where they're needed? Because the average U.S. food retailer keeps $1.70 of profit per $100 of sales.
+- [Openings and closings: Dallas's fragile grocery map, 2022–2026](https://usfoodgap.github.io/foodgap-preview/stories/dallas-openings-and-closings/): Two Joe V's opened. Two Save A Lots and West Dallas's only major grocer closed. A subsidized Tom Thumb is still in development.
+- [What grew from inside: Bonton Farms and WE Over Me Farm](https://usfoodgap.github.io/foodgap-preview/stories/community-built/): Two nationally known South Dallas models, and why their founders say they are evidence of how badly the surrounding system failed.
+
+## States
+- [Alabama](https://usfoodgap.github.io/foodgap-preview/states/alabama/): 55 counties, 462,183 people with low food access
+- [Alaska](https://usfoodgap.github.io/foodgap-preview/states/alaska/): 16 counties, 62,823 people with low food access
+- [Arizona](https://usfoodgap.github.io/foodgap-preview/states/arizona/): 14 counties, 576,306 people with low food access
+- [Arkansas](https://usfoodgap.github.io/foodgap-preview/states/arkansas/): 62 counties, 300,482 people with low food access
+- [California](https://usfoodgap.github.io/foodgap-preview/states/california/): 47 counties, 1,190,969 people with low food access
+- [Colorado](https://usfoodgap.github.io/foodgap-preview/states/colorado/): 40 counties, 311,510 people with low food access
+- [Connecticut](https://usfoodgap.github.io/foodgap-preview/states/connecticut/): 8 counties, 126,310 people with low food access
+- [Delaware](https://usfoodgap.github.io/foodgap-preview/states/delaware/): 3 counties, 63,334 people with low food access
+- [District of Columbia](https://usfoodgap.github.io/foodgap-preview/states/district-of-columbia/): 1 counties, 17,295 people with low food access
+- [Florida](https://usfoodgap.github.io/foodgap-preview/states/florida/): 59 counties, 1,198,842 people with low food access
+- [Georgia](https://usfoodgap.github.io/foodgap-preview/states/georgia/): 102 counties, 1,065,702 people with low food access
+- [Hawaii](https://usfoodgap.github.io/foodgap-preview/states/hawaii/): 3 counties, 82,846 people with low food access
+- [Idaho](https://usfoodgap.github.io/foodgap-preview/states/idaho/): 24 counties, 74,957 people with low food access
+- [Illinois](https://usfoodgap.github.io/foodgap-preview/states/illinois/): 72 counties, 597,097 people with low food access
+- [Indiana](https://usfoodgap.github.io/foodgap-preview/states/indiana/): 56 counties, 578,375 people with low food access
+- [Iowa](https://usfoodgap.github.io/foodgap-preview/states/iowa/): 36 counties, 152,975 people with low food access
+- [Kansas](https://usfoodgap.github.io/foodgap-preview/states/kansas/): 49 counties, 267,436 people with low food access
+- [Kentucky](https://usfoodgap.github.io/foodgap-preview/states/kentucky/): 65 counties, 270,936 people with low food access
+- [Louisiana](https://usfoodgap.github.io/foodgap-preview/states/louisiana/): 54 counties, 539,112 people with low food access
+- [Maine](https://usfoodgap.github.io/foodgap-preview/states/maine/): 11 counties, 47,220 people with low food access
+- [Maryland](https://usfoodgap.github.io/foodgap-preview/states/maryland/): 22 counties, 255,805 people with low food access
+- [Massachusetts](https://usfoodgap.github.io/foodgap-preview/states/massachusetts/): 12 counties, 232,374 people with low food access
+- [Michigan](https://usfoodgap.github.io/foodgap-preview/states/michigan/): 62 counties, 592,215 people with low food access
+- [Minnesota](https://usfoodgap.github.io/foodgap-preview/states/minnesota/): 68 counties, 353,404 people with low food access
+- [Mississippi](https://usfoodgap.github.io/foodgap-preview/states/mississippi/): 69 counties, 378,090 people with low food access
+- [Missouri](https://usfoodgap.github.io/foodgap-preview/states/missouri/): 84 counties, 464,554 people with low food access
+- [Montana](https://usfoodgap.github.io/foodgap-preview/states/montana/): 25 counties, 58,533 people with low food access
+- [Nebraska](https://usfoodgap.github.io/foodgap-preview/states/nebraska/): 27 counties, 83,116 people with low food access
+- [Nevada](https://usfoodgap.github.io/foodgap-preview/states/nevada/): 9 counties, 107,191 people with low food access
+- [New Hampshire](https://usfoodgap.github.io/foodgap-preview/states/new-hampshire/): 10 counties, 86,589 people with low food access
+- [New Jersey](https://usfoodgap.github.io/foodgap-preview/states/new-jersey/): 17 counties, 257,289 people with low food access
+- [New Mexico](https://usfoodgap.github.io/foodgap-preview/states/new-mexico/): 30 counties, 304,506 people with low food access
+- [New York](https://usfoodgap.github.io/foodgap-preview/states/new-york/): 42 counties, 378,967 people with low food access
+- [North Carolina](https://usfoodgap.github.io/foodgap-preview/states/north-carolina/): 76 counties, 744,609 people with low food access
+- [North Dakota](https://usfoodgap.github.io/foodgap-preview/states/north-dakota/): 13 counties, 30,878 people with low food access
+- [Ohio](https://usfoodgap.github.io/foodgap-preview/states/ohio/): 73 counties, 789,975 people with low food access
+- [Oklahoma](https://usfoodgap.github.io/foodgap-preview/states/oklahoma/): 51 counties, 312,290 people with low food access
+- [Oregon](https://usfoodgap.github.io/foodgap-preview/states/oregon/): 30 counties, 176,133 people with low food access
+- [Pennsylvania](https://usfoodgap.github.io/foodgap-preview/states/pennsylvania/): 51 counties, 430,315 people with low food access
+- [Rhode Island](https://usfoodgap.github.io/foodgap-preview/states/rhode-island/): 4 counties, 33,353 people with low food access
+- [South Carolina](https://usfoodgap.github.io/foodgap-preview/states/south-carolina/): 39 counties, 473,144 people with low food access
+- [South Dakota](https://usfoodgap.github.io/foodgap-preview/states/south-dakota/): 21 counties, 57,758 people with low food access
+- [Tennessee](https://usfoodgap.github.io/foodgap-preview/states/tennessee/): 66 counties, 552,975 people with low food access
+- [Texas](https://usfoodgap.github.io/foodgap-preview/states/texas/): 170 counties, 2,404,353 people with low food access
+- [Utah](https://usfoodgap.github.io/foodgap-preview/states/utah/): 17 counties, 113,811 people with low food access
+- [Vermont](https://usfoodgap.github.io/foodgap-preview/states/vermont/): 8 counties, 19,819 people with low food access
+- [Virginia](https://usfoodgap.github.io/foodgap-preview/states/virginia/): 86 counties, 495,550 people with low food access
+- [Washington](https://usfoodgap.github.io/foodgap-preview/states/washington/): 35 counties, 340,156 people with low food access
+- [West Virginia](https://usfoodgap.github.io/foodgap-preview/states/west-virginia/): 36 counties, 118,638 people with low food access
+- [Wisconsin](https://usfoodgap.github.io/foodgap-preview/states/wisconsin/): 46 counties, 237,094 people with low food access
+- [Wyoming](https://usfoodgap.github.io/foodgap-preview/states/wyoming/): 7 counties, 24,425 people with low food access

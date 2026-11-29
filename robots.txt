@@ -1,0 +1,5 @@
+# PREVIEW BUILD. Do not index. At switchover, the production build replaces this file.
+# Note: crawlers only read robots.txt at the host root; on a GitHub project page the
+# per-page <meta name="robots" content="noindex,nofollow"> is what keeps pages out of search.
+User-agent: *
+Disallow: /
