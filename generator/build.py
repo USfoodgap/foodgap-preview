@@ -306,7 +306,7 @@ def build_home():
     sub('  <button class="btn-ghost" id="us-csv-btn">Download US CSV</button>\n</header>',
         '  <button class="btn-ghost" id="us-csv-btn">Download US CSV</button>\n' + nav + '</header>')
     sub('href="PRIVACY.md"', 'href="privacy/"', 2)
-    sub(' · Chris Householder</span>', ' · ' + FOUNDER + '</span>', 2)
+    assert t.count(' · ' + FOUNDER + '</span>') == 2  # map-src credit line pre-set to the founder short name
     # map panel -> static pages
     sub('window.addEventListener("DOMContentLoaded",function(){\n',
         'function fgSlug(x){return String(x).toLowerCase().replace(/&/g,"and").replace(/\'/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}\n'
