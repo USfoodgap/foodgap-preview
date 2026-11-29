@@ -1,4 +1,4 @@
-# Editorial content for the Food Gap USA preview.
+# Editorial content for the The Food Gap preview.
 # Every figure below comes from Chris H's report "Beyond the Food Desert" (June 2026)
 # or from the primary source named next to it. Bracket numbers [n] refer to the
 # report's Works Cited list (WORKS below). Do not add figures without a source.
@@ -207,10 +207,10 @@ FAQ = [
   "The Dallas County 2025 Community Health Needs Assessment reports life expectancy of 67.8 years in ZIP 75210 (South Dallas/Fair Park) and 85.0 years in ZIP 75205 (Highland Park), a 17.2-year gap inside one county. The county overall is 77.2 years. Source: Parkland Health and Dallas County Health and Human Services, 2025 CHNA, p. 63."),
  ("how-current", "How current is the data?",
   "Food-desert tracts come from the USDA Food Access Research Atlas, which uses 2019 store data; USDA has discontinued updates. Population is mostly 2023 Census estimates, store counts are 2020 (2016 where 2020 is missing), life expectancy is CDC USALEEP, and weekly grocery figures are modeled from the 2024 BLS Consumer Expenditure Survey. Store openings and closings since 2019 are not reflected."),
- ("who-made-this", "Who made Food Gap USA?",
-  "Food Gap USA is an independent project started by Chris H, a student in Dallas–Fort Worth, growing out of his research report <em>Beyond the Food Desert</em> (June 2026). It is not an official USDA, CDC, Census or BLS product."),
+ ("who-made-this", "Who made The Food Gap?",
+  "The Food Gap is an independent project started by Chris H, a student in Dallas–Fort Worth, growing out of his research report <em>Beyond the Food Desert</em> (June 2026). It is not an official USDA, CDC, Census or BLS product."),
  ("use-the-data", "Can I use or download the data?",
-  "Yes. The full county table is available as a CSV on the <a href=\"{base}/data/\">Data and methodology</a> page. The underlying sources are U.S. federal public-domain data; please credit the original agencies and Food Gap USA."),
+  "Yes. The full county table is available as a CSV on the <a href=\"{base}/data/\">Data and methodology</a> page. The underlying sources are U.S. federal public-domain data; please credit the original agencies and The Food Gap."),
  ("privacy", "Does this site track me?",
   "No. There are no accounts, cookies, analytics, ads or third-party scripts. See the <a href=\"{base}/privacy/\">privacy page</a>."),
 ]

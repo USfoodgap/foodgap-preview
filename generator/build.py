@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static site generator for the Food Gap USA preview.
+"""Static site generator for the The Food Gap preview.
 
 Usage:
   python3 generator/build.py              # preview build (noindex, preview origin)
@@ -21,8 +21,8 @@ else:
     ROBOTS = "noindex,nofollow"
 SITE = ORIGIN + BASE
 TODAY = "2026-11-29"
-LIVE_MAP = "https://www.foodgapusa.com/"
-BRAND = "Food Gap USA"
+LIVE_MAP = BASE + "/"
+BRAND = "The Food Gap"
 FOUNDER = "Chris H"
 CONTACT = "foodgap-feedback@agentmail.to"
 
@@ -127,7 +127,7 @@ def crumbs_html(items):
         parts.append('<a href="%s">%s</a>' % (u, esc(n)) if i < len(items) - 1 else '<span aria-current="page">%s</span>' % esc(n))
     return '<nav class="crumbs" aria-label="Breadcrumb">%s</nav>' % " <span aria-hidden=\"true\">›</span> ".join(parts)
 
-NAV = [("Map data", "/states/"), ("Stories", "/stories/"), ("FAQ", "/faq/"), ("Data", "/data/"), ("About", "/about/")]
+NAV = [("Map", "/"), ("States", "/states/"), ("Stories", "/stories/"), ("FAQ", "/faq/"), ("Data", "/data/"), ("About", "/about/")]
 
 def page(path, title, desc, body, ld=None, og_type="website", crumbs=None, extra_head=""):
     url = SITE + "/" + path
@@ -151,7 +151,7 @@ def page(path, title, desc, body, ld=None, og_type="website", crumbs=None, extra
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Food Gap USA: food-desert data for every U.S. county with food-desert tracts">
+<meta property="og:image:alt" content="The Food Gap: food-desert data for every U.S. county with food-desert tracts">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0f14">
 <link rel="icon" href="{BASE}/favicon.svg" type="image/svg+xml">
@@ -163,7 +163,7 @@ def page(path, title, desc, body, ld=None, og_type="website", crumbs=None, extra
 <a class="skip" href="#main">Skip to content</a>
 {banner}
 <header class="site"><div class="wrap hdr">
-<a class="brand" href="{BASE}/"><img src="{BASE}/favicon.svg" alt="" width="28" height="28"> <span>Food Gap <b>USA</b></span></a>
+<a class="brand" href="{BASE}/"><img src="{BASE}/favicon.svg" alt="" width="28" height="28"> <span>The Food Gap<b>.</b></span></a>
 <nav class="top" aria-label="Main">{nav}</nav>
 </div></header>
 <main id="main" class="wrap">
@@ -172,7 +172,7 @@ def page(path, title, desc, body, ld=None, og_type="website", crumbs=None, extra
 </main>
 <footer class="site"><div class="wrap">
 <p><b>{BRAND}</b> maps food-desert severity in {N_COUNTIES:,} U.S. counties using USDA, CDC, Census and BLS public data. Independent project by {FOUNDER}; not an official government product.</p>
-<p class="fl"><a href="{BASE}/about/">About</a> · <a href="{BASE}/data/">Data &amp; methodology</a> · <a href="{BASE}/faq/">FAQ</a> · <a href="{BASE}/stories/">Stories</a> · <a href="{BASE}/privacy/">Privacy</a> · <a href="{LIVE_MAP}">Interactive map</a></p>
+<p class="fl"><a href="{BASE}/about/">About</a> · <a href="{BASE}/data/">Data &amp; methodology</a> · <a href="{BASE}/faq/">FAQ</a> · <a href="{BASE}/stories/">Stories</a> · <a href="{BASE}/privacy/">Privacy</a> · <a href="{BASE}/">Interactive map</a></p>
 </div></footer>
 </body>
 </html>
@@ -224,59 +224,149 @@ def tile_map(highlight=None):
 
 # ---------- pages ----------
 def build_home():
-    top_people = by_people[:10]
-    top_rate = by_rate[:10]
-    rows = "".join('<tr><th scope="row"><a href="%s">%s</a></th><td>%s</td><td class="n">%d</td><td class="n">%s</td></tr>' % (
-        S["url"], esc(S["name"]), tier_badge(S["tier"], S["rate"]), S["county_count"], fmt(S["people_affected"])) for S in STATES)
-    story_cards = "".join('<a class="card" href="%s/stories/%s/"><span class="kicker">%s</span><b>%s</b><span>%s</span></a>' % (
-        BASE, s["slug"], esc(s["kicker"]), esc(s["title"]), esc(s["dek"])) for s in C.STORIES[:3])
-    body = f"""
-<section class="hero">
-<p class="eyebrow">Food-desert data for every affected U.S. county</p>
-<h1>Where America's food deserts are, county by county</h1>
-<p class="lede">{N_COUNTIES:,} U.S. counties contain at least one food-desert census tract in the USDA Food Access Research Atlas. Together they hold <strong>{fmt(TOTAL_PEOPLE)}</strong> people with low food access across <strong>{TRACTS:,}</strong> low-income, low-access tracts.</p>
-<div class="stats">
+    """Home = the live site's interactive map (v2.8 build), plus server-rendered content below it."""
+    M = os.path.join(ROOT, "map-src")
+    t = open(os.path.join(M, "index.html")).read()
+    def sub(old, new, count=1):
+        nonlocal t
+        n = t.count(old)
+        assert n == count, (old[:60], n)
+        t = t.replace(old, new)
+    # --- head ---
+    i0 = t.index("<title>"); i1 = t.index("\n", t.index('<meta name="twitter:image"'))
+    title = "The Food Gap: Interactive Food Desert Map of the U.S. by County"
+    desc = "Interactive map of %s U.S. counties with food deserts, shaded by severity, with a full page for every state and county. USDA, CDC, Census and BLS data." % fmt(N_COUNTIES)
+    head = f'''<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}" />
+<meta name="robots" content="{ROBOTS}" />
+<link rel="canonical" href="{SITE}/" />
+<meta property="og:site_name" content="{BRAND}" />
+<meta property="og:title" content="{esc(title)}" />
+<meta property="og:description" content="{esc(desc)}" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="{SITE}/" />
+<meta property="og:image" content="{SITE}/og-image.png" />
+<meta property="og:image:alt" content="The Food Gap: food-desert severity across the United States" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="{SITE}/og-image.png" />'''
+    t = t[:i0] + head + t[i1:]
+    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + "/",
+           "description": "Interactive food-desert severity map and data for %d U.S. counties, built on USDA Food Access Research Atlas and related public data." % N_COUNTIES},
+          {"@context": "https://schema.org", "@type": "Organization", "name": BRAND, "url": SITE + "/", "logo": SITE + "/apple-touch-icon.png",
+           "founder": {"@type": "Person", "name": FOUNDER}, "email": CONTACT}]
+    sub("html,body{margin:0;height:100%;overflow:hidden;", "html,body{margin:0;")
+    bnr = "0px" if PROD else "30px"
+    extra_css = """
+  :root{--bnr:%s}
+  .fg-banner{height:30px;line-height:30px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#3a2a05;color:#ffe2a3;font-size:13px;text-align:center;padding:0 10px}
+  .fg-banner a{color:#ffd27a}
+  .fg-app{position:relative;height:calc(100vh - var(--bnr));height:calc(100dvh - var(--bnr));overflow:hidden;transform:translateZ(0)}
+  header .fg-nav{text-decoration:none;display:inline-flex;align-items:center}
+  .fg-more{position:absolute;z-index:5;left:50%%;bottom:24px;transform:translateX(-50%%);background:rgba(18,24,31,.92);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 14px;font-size:13px;text-decoration:none}
+  .fg-full{display:block;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--accent);border-radius:9px;color:#ffb59c;text-decoration:none;font-weight:600}
+  .fg-full:hover{background:rgba(240,86,46,.12)}
+  @media (max-width:640px){
+    header .fg-nav{display:none}
+    .fg-more{display:none}
+    .fg-app{height:calc(100vh - var(--bnr) - 56px);height:calc(100dvh - var(--bnr) - 56px)}
+  }
+  .fg-below{background:#0b0f14;color:#e7edf3;font:16px/1.6 var(--sans)}
+  .fg-below .w{max-width:1040px;margin:0 auto;padding:22px 18px 30px}
+  .fg-below a{color:#ffb59c}
+  .fg-peek{display:block;text-align:center;padding:16px;background:#12181f;border-bottom:1px solid var(--line);color:#e7edf3!important;text-decoration:none;font-weight:600}
+  .fg-below h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:8px 0 10px}
+  .fg-below h2{font-size:21px;margin:30px 0 10px}
+  .fg-below .lede{font-size:18px;color:#c9d3dd;max-width:780px}
+  .fg-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+  .fg-stats div,.fg-card,.fg-feature{background:#12181f;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .fg-stats b{display:block;font-size:26px;line-height:1.1}.fg-stats span{font-size:13px;color:var(--muted)}
+  .fg-feature{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin:22px 0;padding:18px 20px}
+  .fg-feature .big{font-size:60px;line-height:1;color:var(--accent);font-weight:700;text-align:center}.fg-feature .big span{display:block;font-size:12px;color:var(--muted);font-weight:400}
+  .fg-eyebrow{text-transform:uppercase;letter-spacing:.07em;font-size:12px;font-weight:700;color:#ff8a65;margin:0}
+  .fg-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .fg-links a,.fg-card{display:block;text-decoration:none;color:#e7edf3!important}
+  .fg-links a{background:#12181f;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.fg-links a b{display:block}.fg-links a span{font-size:13px;color:var(--muted)}
+  .fg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+  .fg-card b{display:block;font-size:17px;line-height:1.25;margin:4px 0}.fg-card span.d{font-size:14px;color:var(--muted)}
+  .fg-two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .fg-below table{width:100%%;border-collapse:collapse;font-size:14.5px}.fg-below th,.fg-below td{padding:7px 8px;border-top:1px solid var(--line);text-align:left}
+  .fg-below thead th{color:var(--muted);font-size:12.5px;font-weight:600;border-top:0}.fg-below td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .fg-states{columns:4 160px;font-size:14.5px;padding:0;list-style:none}.fg-states li{margin:2px 0}
+  .fg-foot{border-top:1px solid var(--line);margin-top:30px;padding-top:14px;font-size:14px;color:var(--muted)}
+  @media (max-width:700px){.fg-two{grid-template-columns:1fr}.fg-feature{grid-template-columns:1fr}}
+""" % bnr
+    sub("</style>\n</head>", extra_css + "</style>\n" + "".join(jsonld(x) for x in ld) + "\n</head>")
+    banner = "" if PROD else '<div class="fg-banner" role="note">Preview for review only. Not public, not indexed. Live site: <a href="https://www.foodgapusa.com/">foodgapusa.com</a></div>\n'
+    sub("<body>\n", "<body>\n" + banner + '<div class="fg-app" id="fg-app">\n')
+    sub("The briefing, privacy, licence, and launch documents remain available in this release package.",
+        'Every state and county also has its own page: <a href="states/">browse by state</a>, or read the <a href="stories/">stories</a>, <a href="faq/">FAQ</a> and <a href="data/">data notes</a>.')
+    nav = ''.join('  <a class="btn-ghost fg-nav" href="%s">%s</a>\n' % (u, n) for n, u in [("States", "states/"), ("Stories", "stories/"), ("FAQ", "faq/")])
+    sub('  <button class="btn-ghost" id="us-csv-btn">Download US CSV</button>\n</header>',
+        '  <button class="btn-ghost" id="us-csv-btn">Download US CSV</button>\n' + nav + '</header>')
+    sub('href="PRIVACY.md"', 'href="privacy/"', 2)
+    sub(' · Chris Householder</span>', ' · ' + FOUNDER + '</span>', 2)
+    # map panel -> static pages
+    sub('window.addEventListener("DOMContentLoaded",function(){\n',
+        'function fgSlug(x){return String(x).toLowerCase().replace(/&/g,"and").replace(/\'/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}\n'
+        'window.addEventListener("DOMContentLoaded",function(){\n')
+    sub("""'<div class="narrative">'+narr+'</div><div class="section-t">'+tr("numbers")""",
+        """'<div class="narrative">'+narr+'</div><a class="fg-full" id="fg-full-link" href="states/'+fgSlug(S.name)+'/">Full '+esc(S.name)+' page: every county ranked →</a><div class="section-t">'+tr("numbers")""")
+    sub("""'<div class="narrative">'+narr+spendLine+'</div><div class="section-t">'+tr("numbers")""",
+        """'<div class="narrative">'+narr+spendLine+'</div><a class="fg-full" id="fg-full-link" href="counties/'+String(p.state).toLowerCase()+'/'+fgSlug(p.name)+'/">Full county page for '+esc(displayName)+' →</a><div class="section-t">'+tr("numbers")""")
+    # close app, add server-rendered content
+    def tbl(rows, cap):
+        h = ''.join('<tr><td><a href="%s">%s</a>, %s</td><td class="n">%d</td><td class="n">%s</td></tr>' % (
+            c["url"][len(BASE) + 1:], esc(c["name"]), c["state"], c["rate"], fmt(c["people_affected"])) for c in rows)
+        return '<table><caption class="sr-only">%s</caption><thead><tr><th>County</th><th class="n">Severity</th><th class="n">People with low food access</th></tr></thead><tbody>%s</tbody></table>' % (cap, h)
+    rel = lambda u: u[len(BASE) + 1:]
+    cards = ''.join('<a class="fg-card" href="stories/%s/"><p class="fg-eyebrow">%s</p><b>%s</b><span class="d">%s</span></a>' % (s["slug"], esc(s["kicker"]), esc(s["title"]), esc(s["dek"])) for s in C.STORIES)
+    stl = ''.join('<li><a href="%s">%s</a></li>' % (rel(S["url"]), esc(S["name"])) for S in STATES)
+    below = f'''</div>
+<section class="fg-below" id="explore" aria-label="About this map">
+<a class="fg-peek" href="#explore">Explore states, stories and data ↓</a>
+<div class="w">
+<h1>Food deserts in America, county by county</h1>
+<p class="lede">The map above shades the <strong>{N_COUNTIES:,}</strong> U.S. counties that contain at least one food-desert census tract in the USDA Food Access Research Atlas (2019). Together they hold <strong>{fmt(TOTAL_PEOPLE)}</strong> people with low food access across <strong>{TRACTS:,}</strong> low-income, low-access tracts in 50 states and DC. Click any county or state on the map, or open its full page below.</p>
+<div class="fg-stats">
 <div><b>{N_COUNTIES:,}</b><span>counties with food-desert tracts</span></div>
 <div><b>{fmt(TOTAL_PEOPLE)}</b><span>people with low food access</span></div>
 <div><b>{TRACTS:,}</b><span>food-desert census tracts</span></div>
-<div><b>{N_STATES - 1} + DC</b><span>states covered</span></div>
+<div><b>{NAT_SEV}/100</b><span>average county severity</span></div>
 </div>
-<form class="find" action="{BASE}/states/" method="get" role="search" onsubmit="return false"><label for="q">Find a state or county</label><input id="q" list="places" placeholder="e.g. Dallas County, TX" autocomplete="off"><datalist id="places"></datalist><button type="button" id="go">Go</button></form>
-<p class="small">Prefer the interactive map? <a href="{LIVE_MAP}">Open the map at foodgapusa.com</a>.</p>
-</section>
-<section class="feature">
-<div>
-<p class="eyebrow">Story · Dallas County</p>
-<h2><a href="{BASE}/stories/75210/">17.2 years apart</a></h2>
-<p>Life expectancy in South Dallas's ZIP 75210 is <strong>67.8 years</strong>. In Highland Park's 75205 it is <strong>85.0</strong>, according to the Dallas County 2025 Community Health Needs Assessment. <a href="{BASE}/stories/75210/">Read the 75210 story</a>.</p>
-</div>
-<div class="bignum"><b>17.2</b><span>years between two Dallas ZIP codes</span></div>
-</section>
-<h2>States</h2>
-{tile_map()}
-<div class="tblwrap"><table class="data"><caption>All {N_STATES} states and DC with food-desert counties</caption><thead><tr><th scope="col">State</th><th scope="col">Average severity</th><th scope="col" class="n">Counties</th><th scope="col" class="n">People with low food access</th></tr></thead><tbody>{rows}</tbody></table></div>
-<div class="two">
-<section><h2>Most people with low food access</h2>{county_table(top_people, True, "Top 10 counties by people with low food access")}</section>
-<section><h2>Highest severity scores</h2>{county_table(top_rate, True, "Top 10 counties by severity index")}</section>
+<div class="fg-feature"><div><p class="fg-eyebrow">Story · Dallas County</p><h2 style="margin:4px 0 6px"><a href="stories/75210/">17.2 years apart: ZIP 75210 and ZIP 75205</a></h2>
+<p>Life expectancy in South Dallas's 75210 is <strong>67.8 years</strong>. In Highland Park's 75205 it is <strong>85.0</strong>, according to the Dallas County 2025 Community Health Needs Assessment. <a href="stories/75210/">Read the story</a> · <a href="counties/tx/dallas-county/">Dallas County data</a></p></div>
+<div class="big">17.2<span>years between two Dallas ZIP codes</span></div></div>
+<h2>Explore</h2>
+<div class="fg-links">
+<a href="states/"><b>States</b><span>All 50 states and DC, every county ranked</span></a>
+<a href="stories/"><b>Stories</b><span>The people and places behind the numbers</span></a>
+<a href="faq/"><b>FAQ</b><span>What a food desert is, and how this data works</span></a>
+<a href="data/"><b>Data &amp; methodology</b><span>Sources, limits and a free CSV</span></a>
+<a href="about/"><b>About</b><span>Who makes The Food Gap</span></a>
 </div>
 <h2>Stories</h2>
-<div class="cards">{story_cards}</div>
-<p><a href="{BASE}/stories/">All stories</a> · <a href="{BASE}/faq/">Questions about food deserts</a> · <a href="{BASE}/data/">How the data works</a></p>
-<script>
-(function(){{var d=document.getElementById('places'),q=document.getElementById('q'),idx=null;
-function load(cb){{if(idx)return cb();fetch('{BASE}/search-index.json').then(function(r){{return r.json()}}).then(function(j){{idx=j;var h='';for(var i=0;i<j.length;i++)h+='<option value="'+j[i][0]+'">';d.innerHTML=h;cb()}})}}
-q.addEventListener('focus',function(){{load(function(){{}})}},{{once:true}});
-function go(){{load(function(){{var v=q.value.trim().toLowerCase();for(var i=0;i<idx.length;i++)if(idx[i][0].toLowerCase()===v){{location.href=idx[i][1];return}}for(var i=0;i<idx.length;i++)if(idx[i][0].toLowerCase().indexOf(v)===0){{location.href=idx[i][1];return}}}})}}
-document.getElementById('go').addEventListener('click',go);q.addEventListener('keydown',function(e){{if(e.key==='Enter'){{e.preventDefault();go()}}}});}})();
-</script>
-"""
-    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + "/",
-           "description": "Food-desert severity data for %d U.S. counties, built on USDA Food Access Research Atlas and related public data." % N_COUNTIES},
-          {"@context": "https://schema.org", "@type": "Organization", "name": BRAND, "url": SITE + "/", "logo": SITE + "/apple-touch-icon.png",
-           "founder": {"@type": "Person", "name": FOUNDER}, "email": CONTACT}]
-    page("", "Food Desert Map of the U.S. by County (USDA data) · Food Gap USA",
-         "Food-desert data for %s U.S. counties: severity, people with low food access, tracts, stores, poverty and income, from USDA, CDC, Census and BLS public data." % fmt(N_COUNTIES),
-         body, ld=ld)
+<div class="fg-cards">{cards}</div>
+<div class="fg-two">
+<section><h2>Most people with low food access</h2>{tbl(by_people[:10], "Top 10 counties by people with low food access")}</section>
+<section><h2>Highest severity scores</h2>{tbl(by_rate[:10], "Top 10 counties by severity index")}</section>
+</div>
+<h2>Browse by state</h2>
+<ul class="fg-states">{stl}</ul>
+<div class="fg-foot"><p><b style="color:#e7edf3">{BRAND}</b> is an independent project by {FOUNDER}, built on USDA ERS Food Access Research Atlas (2019), USDA Food Environment Atlas, CDC USALEEP, U.S. Census and BLS public data. Not an official government product. Severity is a custom 0–100 index, not a published USDA county rate. Basemap © OpenFreeMap · OpenStreetMap contributors.</p>
+<p><a href="about/">About</a> · <a href="data/">Data &amp; methodology</a> · <a href="faq/">FAQ</a> · <a href="privacy/">Privacy</a> · <a href="mailto:{CONTACT}">{CONTACT}</a></p></div>
+</div>
+</section>
+<script src="data.js?v=5" defer></script>'''
+    sub('<div class="fb-toast" id="fb-toast" role="status" aria-live="polite"></div>\n<script src="data.js?v=5" defer></script>',
+        '<div class="fb-toast" id="fb-toast" role="status" aria-live="polite"></div>\n<a class="fg-more" href="#explore">States, stories &amp; data ↓</a>\n' + below)
+    assert "Householder" not in t
+    open(os.path.join(OUT, "index.html"), "w").write(t)
+    for f in ["data.js", "maplibre-gl.js", "maplibre-gl.css", "zips.js", "places.js", "county-names.js"]:
+        shutil.copy(os.path.join(M, f), os.path.join(OUT, f))
+    PAGES.append("")
+
 
 def build_states_index():
     rows = "".join('<tr><th scope="row"><a href="%s">%s</a></th><td>%s</td><td class="n">%d</td><td class="n">%s</td><td class="n">%s</td></tr>' % (
@@ -284,8 +374,12 @@ def build_states_index():
     body = f"""<h1>Food deserts by state</h1>
 <p class="lede">Pick a state to see every county with food-desert tracts, ranked by severity.</p>
 {tile_map()}
-<div class="tblwrap"><table class="data"><caption>{N_STATES} states and DC</caption><thead><tr><th scope="col">State</th><th scope="col">Average severity</th><th scope="col" class="n">Counties</th><th scope="col" class="n">Food-desert tracts</th><th scope="col" class="n">People with low food access</th></tr></thead><tbody>{rows}</tbody></table></div>"""
-    page("states/", "Food Deserts by State: All 50 States and DC · Food Gap USA",
+<div class="tblwrap"><table class="data"><caption>{N_STATES} states and DC</caption><thead><tr><th scope="col">State</th><th scope="col">Average severity</th><th scope="col" class="n">Counties</th><th scope="col" class="n">Food-desert tracts</th><th scope="col" class="n">People with low food access</th></tr></thead><tbody>{rows}</tbody></table></div>
+<div class="two">
+<section><h2>Most people with low food access</h2>{county_table(by_people[:10], True, "Top 10 counties by people with low food access")}</section>
+<section><h2>Highest severity scores</h2>{county_table(by_rate[:10], True, "Top 10 counties by severity index")}</section>
+</div>"""
+    page("states/", "Food Deserts by State: All 50 States and DC · The Food Gap",
          "Food-desert severity, counties, tracts and people with low food access for all 50 states and DC, from USDA Food Access Research Atlas data.",
          body, crumbs=[("Home", BASE + "/"), ("States", BASE + "/states/")])
 
@@ -331,7 +425,7 @@ def build_state(S):
            "variableMeasured": ["Food-desert severity index (0-100)", "Food-desert census tracts", "People with low food access"],
            "isBasedOn": "https://www.ers.usda.gov/data-products/food-access-research-atlas/",
            "license": "https://creativecommons.org/publicdomain/zero/1.0/"}]
-    page("states/%s/" % S["slug"], "Food Deserts in %s: %d Counties Ranked (USDA data) · Food Gap USA" % (S["name"], S["county_count"]),
+    page("states/%s/" % S["slug"], "Food Deserts in %s: %d Counties Ranked (USDA data) · The Food Gap" % (S["name"], S["county_count"]),
          "%s has %s counties with food-desert tracts and about %s people with low food access. See every county ranked by severity." % (S["name"], fmt(S["county_count"]), fmt(S["people_affected"])),
          body, ld=ld, crumbs=[("Home", BASE + "/"), ("States", BASE + "/states/"), (S["name"], S["url"])])
 
@@ -406,7 +500,7 @@ def build_county(c):
                                 {"@type": "PropertyValue", "name": "People with low food access", "value": c["people_affected"]}],
            "isBasedOn": "https://www.ers.usda.gov/data-products/food-access-research-atlas/",
            "license": "https://creativecommons.org/publicdomain/zero/1.0/"}]
-    page(c["path"], "Food Deserts in %s, %s: Severity %d/100 · Food Gap USA" % (c["name"], c["state"], c["rate"]),
+    page(c["path"], "Food Deserts in %s, %s: Severity %d/100 · The Food Gap" % (c["name"], c["state"], c["rate"]),
          "%s, %s: %s food-desert tracts, about %s people with low food access, severity %d/100 (%s). USDA Atlas, Census, CDC and BLS data." % (c["name"], c["state"], fmt(c["num_deserts"]), fmt(c["people_affected"]), c["rate"], TIER_LABEL[c["tier"]]),
          body, ld=ld, crumbs=[("Home", BASE + "/"), ("States", BASE + "/states/"), (S["name"], S["url"]), (c["name"], c["url"])])
 
@@ -432,7 +526,7 @@ def src_list(keys):
 
 def build_stories():
     cards = "".join('<a class="card" href="%s/stories/%s/"><span class="kicker">%s</span><b>%s</b><span>%s</span></a>' % (BASE, s["slug"], esc(s["kicker"]), esc(s["title"]), esc(s["dek"])) for s in C.STORIES)
-    page("stories/", "Food Desert Stories from Dallas and Beyond · Food Gap USA",
+    page("stories/", "Food Desert Stories from Dallas and Beyond · The Food Gap",
          "Stories behind the data: the 17.2-year life-expectancy gap in Dallas, hunger in DFW, transportation, grocery economics and community-built solutions.",
          '<h1>Stories</h1><p class="lede">The people and places behind the numbers, drawn from %s, with every figure sourced.</p><div class="cards">%s</div>' % (C.REPORT, cards),
          crumbs=[("Home", BASE + "/"), ("Stories", BASE + "/stories/")])
@@ -443,7 +537,7 @@ def build_stories():
 <p class="eyebrow">{esc(s['kicker'])}</p>
 <h1>{esc(s['title'])}</h1>
 <p class="lede">{esc(s['dek'])}</p>
-<p class="byline">By {FOUNDER} · Food Gap USA · Adapted from <em>Beyond the Food Desert</em> (June 2026)</p>
+<p class="byline">By {FOUNDER} · The Food Gap · Adapted from <em>Beyond the Food Desert</em> (June 2026)</p>
 {b}
 <h2>Sources</h2>
 <p class="small">Bracketed numbers follow the Works Cited list in {C.REPORT}.</p>
@@ -453,7 +547,7 @@ def build_stories():
         ld = [{"@context": "https://schema.org", "@type": "Article", "headline": s["title"], "description": s["dek"],
                "author": {"@type": "Person", "name": FOUNDER}, "publisher": {"@type": "Organization", "name": BRAND, "logo": {"@type": "ImageObject", "url": SITE + "/apple-touch-icon.png"}},
                "datePublished": s["date"], "dateModified": s["date"], "image": SITE + "/og-image.png", "mainEntityOfPage": SITE + "/stories/%s/" % s["slug"]}]
-        page("stories/%s/" % s["slug"], "%s · Food Gap USA" % s["title"], s["dek"], body, ld=ld, og_type="article",
+        page("stories/%s/" % s["slug"], "%s · The Food Gap" % s["title"], s["dek"], body, ld=ld, og_type="article",
              crumbs=[("Home", BASE + "/"), ("Stories", BASE + "/stories/"), (s["title"], BASE + "/stories/%s/" % s["slug"])])
 
 def build_faq():
@@ -471,7 +565,7 @@ def build_faq():
     items = "".join('<section class="qa" id="%s"><h2>%s</h2><p>%s</p>%s</section>' % (i, esc(q), a, links.get(i, "")) for i, q, a in qa)
     ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for _, q, a in qa]}]
-    page("faq/", "Food Desert FAQ: Definitions, Data and Dallas · Food Gap USA",
+    page("faq/", "Food Desert FAQ: Definitions, Data and Dallas · The Food Gap",
          "Direct answers: what a food desert is, how many Americans live in one, food desert vs. food insecurity, how the severity score works, and the Dallas life-expectancy gap.",
          '<h1>Frequently asked questions</h1><p class="lede">Short, sourced answers about food deserts and this data.</p>%s<p class="small">Definitions and national figures: USDA ERS Food Access Research Atlas, as summarized in %s. Food swamp study: Cooksey-Stowers, Schwartz and Brownell (2017).</p>' % (items, C.REPORT),
          ld=ld, crumbs=[("Home", BASE + "/"), ("FAQ", BASE + "/faq/")])
@@ -487,10 +581,10 @@ def build_data():
                     c["population"], c["pop_year"], c["poverty_rate"], c["median_income"], c["no_vehicle_share"], c["snap_rate"], c["low_access_pop_share"],
                     c["life_expectancy"], c["stores"], c["stores_year"], c["stores_per_1k"], c["grocery_weekly"], SITE + "/" + c["path"]])
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
-    open(os.path.join(OUT, "data", "foodgap-usa-counties.csv"), "w").write(buf.getvalue())
+    open(os.path.join(OUT, "data", "the-food-gap-counties.csv"), "w").write(buf.getvalue())
     body = f"""<h1>Data and methodology</h1>
-<p class="lede">How Food Gap USA measures food-desert severity, where every number comes from, and what it cannot tell you.</p>
-<p><a class="btn" href="{BASE}/data/foodgap-usa-counties.csv" download>Download the county table (CSV, {N_COUNTIES:,} rows)</a></p>
+<p class="lede">How The Food Gap measures food-desert severity, where every number comes from, and what it cannot tell you.</p>
+<p><a class="btn" href="{BASE}/data/the-food-gap-counties.csv" download>Download the county table (CSV, {N_COUNTIES:,} rows)</a></p>
 <h2>What is covered</h2>
 <p>{N_COUNTIES:,} counties in 50 states and DC where the USDA Food Access Research Atlas flags at least one low-income, low-access (“food desert”) census tract: {TRACTS:,} tracts in all. Counties with no flagged tracts are not included.</p>
 <h2>Sources</h2>
@@ -513,23 +607,23 @@ def build_data():
 <li>This is an independent project, not an official USDA, CDC, Census or BLS product.</li>
 </ul>
 <h2>Using the data</h2>
-<p>The underlying federal data are public domain. The CSV is offered under CC0; please credit the original agencies and Food Gap USA. Questions or corrections: <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
+<p>The underlying federal data are public domain. The CSV is offered under CC0; please credit the original agencies and The Food Gap. Questions or corrections: <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
 """
-    ld = [{"@context": "https://schema.org", "@type": "Dataset", "name": "Food Gap USA: food-desert indicators for %d U.S. counties" % N_COUNTIES,
+    ld = [{"@context": "https://schema.org", "@type": "Dataset", "name": "The Food Gap: food-desert indicators for %d U.S. counties" % N_COUNTIES,
            "description": "County-level food-desert severity index, food-desert tract counts, people with low food access, poverty, income, vehicle access, SNAP, life expectancy, grocery stores and modeled grocery spend for U.S. counties containing USDA low-income, low-access tracts.",
            "url": SITE + "/data/", "isAccessibleForFree": True, "license": "https://creativecommons.org/publicdomain/zero/1.0/",
            "creator": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}, "temporalCoverage": "2019/2024",
            "spatialCoverage": {"@type": "Place", "name": "United States"},
            "keywords": ["food desert", "food access", "USDA Food Access Research Atlas", "county", "low income low access"],
            "isBasedOn": ["https://www.ers.usda.gov/data-products/food-access-research-atlas/", "https://www.ers.usda.gov/data-products/food-environment-atlas/", "https://www.bls.gov/cex/"],
-           "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/foodgap-usa-counties.csv"}]}]
-    page("data/", "Food Desert Data and Methodology (CSV download) · Food Gap USA",
+           "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/the-food-gap-counties.csv"}]}]
+    page("data/", "Food Desert Data and Methodology (CSV download) · The Food Gap",
          "Sources, severity index method, limitations and a free CSV of food-desert indicators for %s U.S. counties." % fmt(N_COUNTIES),
          body, ld=ld, crumbs=[("Home", BASE + "/"), ("Data", BASE + "/data/")])
 
 def build_about():
-    body = f"""<h1>About Food Gap USA</h1>
-<p class="lede">Food Gap USA shows where food deserts are in the United States, county by county, and tells the stories behind the numbers.</p>
+    body = f"""<h1>About The Food Gap</h1>
+<p class="lede">The Food Gap shows where food deserts are in the United States, county by county, and tells the stories behind the numbers.</p>
 <p>The project was started by {FOUNDER}, a student in Dallas–Fort Worth. It grew out of his research report <em>Beyond the Food Desert: How Dallas–Fort Worth, the United States, and Canada Can Rebuild Food Access for the Future</em> (June 2026), which began with volunteering at local food pantries and evaluates more than thirty ways to rebuild food access.</p>
 <p>The report's central example is in Dallas County, where life expectancy differs by 17.2 years between ZIP codes 75210 and 75205. <a href="{BASE}/stories/75210/">Read the 75210 story</a>.</p>
 <h2>What the site does</h2>
@@ -539,47 +633,45 @@ def build_about():
 <li>Publishes sourced stories from Dallas–Fort Worth. <a href="{BASE}/stories/">Stories</a>.</li>
 </ul>
 <h2>Independence</h2>
-<p>Food Gap USA is independent. It is not an official product of, or endorsed by, the USDA, CDC, Census Bureau or BLS. It has no ads and no tracking.</p>
+<p>The Food Gap is independent. It is not an official product of, or endorsed by, the USDA, CDC, Census Bureau or BLS. It has no ads and no tracking.</p>
 <h2>Contact</h2>
 <p>Corrections, questions and press: <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
 """
-    ld = [{"@context": "https://schema.org", "@type": "AboutPage", "name": "About Food Gap USA", "url": SITE + "/about/",
+    ld = [{"@context": "https://schema.org", "@type": "AboutPage", "name": "About The Food Gap", "url": SITE + "/about/",
            "about": {"@type": "Organization", "name": BRAND, "founder": {"@type": "Person", "name": FOUNDER}, "email": CONTACT}}]
-    page("about/", "About Food Gap USA", "Who makes Food Gap USA, why, and how the county food-desert data is built.", body, ld=ld,
+    page("about/", "About The Food Gap", "Who makes The Food Gap, why, and how the county food-desert data is built.", body, ld=ld,
          crumbs=[("Home", BASE + "/"), ("About", BASE + "/about/")])
 
 def build_privacy():
     body = f"""<h1>Privacy</h1>
 <p class="small">Last updated {datetime.date.fromisoformat(TODAY).strftime('%B %-d, %Y')}.</p>
-<p>Food Gap USA is a static website. This page describes what it actually does.</p>
+<p>The Food Gap is a static website. This page describes what it actually does.</p>
 <h2>What the site does not do</h2>
 <ul><li>No accounts or sign-in.</li><li>No cookies, local storage or other browser storage.</li><li>No analytics, tracking pixels, advertising or third-party scripts.</li><li>No forms that submit to a server. The site has no backend.</li></ul>
 <h2>Hosting</h2>
 <p>The site is hosted on GitHub Pages. GitHub serves the pages and, per its documentation, logs visitor IP addresses for security purposes, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.</p>
-<h2>Search box</h2>
-<p>The state and county search on the home page runs in your browser using a list served from this site. What you type is not sent anywhere.</p>
-<h2>Links to the interactive map</h2>
-<p>Links to the interactive map open foodgapusa.com, which loads basemap tiles from OpenFreeMap. See that site's privacy note.</p>
-<h2>Email</h2>
-<p>If you email <a href="mailto:{CONTACT}">{CONTACT}</a>, your message is handled by AgentMail under its <a href="https://www.agentmail.to/legal/privacy">privacy policy</a>.</p>
+<h2>Map tiles (OpenFreeMap)</h2>
+<p>The background map on the home page (streets, places, labels) is loaded by your browser directly from OpenFreeMap (tiles.openfreemap.org), which receives routine request information such as browser type and the requested tile. See <a href="https://openfreemap.org/privacy/">OpenFreeMap's privacy note</a>. Basemap data: OpenMapTiles and OpenStreetMap contributors. Adding <code>?basemap=off</code> to the map address skips the remote basemap; the county data layer still works.</p>
+<p>Map links such as <code>?region=48113</code> or <code>?state=Texas</code> are part of the page address, so the host receives them with the request.</p>
+<h2>Search, ZIP and city lookups</h2>
+<p>Map searches run entirely in your browser. The county data and the ZIP, city and county-name lookup files are served from this site and load only when you use the search box. What you type is not sent anywhere. Copy, copy-link and CSV-download buttons create text or files on your device only.</p>
+<h2>Feedback and email</h2>
+<p>The map's Feedback button does not upload anything. It opens your own email app with a pre-filled draft to <a href="mailto:{CONTACT}">{CONTACT}</a> containing what you typed, the page address and your browser's user-agent string; nothing is sent unless you send it. That inbox is hosted by AgentMail under its <a href="https://www.agentmail.to/legal/privacy">privacy policy</a>.</p>
 <h2>Data</h2>
 <p>All statistics are public, aggregate figures about places, not individuals.</p>
 <h2>Changes</h2>
 <p>If analytics, forms, mailing lists or other interactive services are ever added, this page will be updated before they go live.</p>
 """
-    page("privacy/", "Privacy · Food Gap USA", "Food Gap USA has no accounts, cookies, analytics or tracking.", body,
+    page("privacy/", "Privacy · The Food Gap", "The Food Gap has no accounts, cookies, analytics or tracking.", body,
          crumbs=[("Home", BASE + "/"), ("Privacy", BASE + "/privacy/")])
 
 def build_404():
-    page("404.html", "Page not found · Food Gap USA", "Page not found.",
+    page("404.html", "Page not found · The Food Gap", "Page not found.",
          '<h1>Page not found</h1><p>Try the <a href="%s/states/">list of states</a> or the <a href="%s/">home page</a>.</p>' % (BASE, BASE))
     PAGES.remove("404.html")
 
 def build_meta():
     # search index
-    idx = [["%s, %s" % (c["name"], c["state"]), c["url"]] for c in sorted(counties, key=lambda c: (c["state"], c["name"]))]
-    idx = [[S["name"], S["url"]] for S in STATES] + idx
-    open(os.path.join(OUT, "search-index.json"), "w").write(json.dumps(idx, separators=(",", ":")))
     # sitemap
     urls = "".join("<url><loc>%s/%s</loc><lastmod>%s</lastmod></url>" % (SITE, p, TODAY) for p in PAGES)
     open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>\n' % urls)
@@ -593,17 +685,18 @@ def build_meta():
     open(os.path.join(OUT, "robots.txt"), "w").write(robots)
     st = "\n".join("- [%s](%s/states/%s/): %d counties, %s people with low food access" % (S["name"], SITE, S["slug"], S["county_count"], fmt(S["people_affected"])) for S in STATES)
     stories = "\n".join("- [%s](%s/stories/%s/): %s" % (s["title"], SITE, s["slug"], s["dek"]) for s in C.STORIES)
-    llms = f"""# Food Gap USA
+    llms = f"""# The Food Gap
 
 > Food-desert data for {N_COUNTIES:,} U.S. counties that contain USDA low-income, low-access census tracts ({TRACTS:,} tracts; about {fmt(TOTAL_PEOPLE)} people with low food access), with a custom 0–100 severity index from the USDA Food Access Research Atlas (2019), plus sourced stories from Dallas–Fort Worth. Independent project by {FOUNDER}; not an official government product.
 
 Every state and county page states its numbers in plain HTML. County URLs follow {SITE}/counties/<state-abbr>/<county-slug>/ (e.g. {SITE}/counties/tx/dallas-county/).
 
 ## Key pages
-- [Home]({SITE}/): national totals and state list
+- [Interactive map (home)]({SITE}/): county map with national totals; links to every state and county page
+- [States]({SITE}/states/): all 50 states and DC
 - [FAQ]({SITE}/faq/): definitions, food desert vs. food insecurity, severity index
 - [Data and methodology]({SITE}/data/): sources, limitations, CSV download
-- [County CSV]({SITE}/data/foodgap-usa-counties.csv)
+- [County CSV]({SITE}/data/the-food-gap-counties.csv)
 - [About]({SITE}/about/)
 
 ## Stories
