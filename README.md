@@ -1,4 +1,4 @@
-# Food Gap USA: preview build
+# The Food Gap: preview build
 
 Static preview of the proposed new foodgapusa.com, for review before any switchover. It is **not** the live site.
 

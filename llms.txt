@@ -1,14 +1,15 @@
-# Food Gap USA
+# The Food Gap
 
 > Food-desert data for 2,083 U.S. counties that contain USDA low-income, low-access census tracts (9,293 tracts; about 18,894,619 people with low food access), with a custom 0–100 severity index from the USDA Food Access Research Atlas (2019), plus sourced stories from Dallas–Fort Worth. Independent project by Chris H; not an official government product.
 
 Every state and county page states its numbers in plain HTML. County URLs follow https://usfoodgap.github.io/foodgap-preview/counties/<state-abbr>/<county-slug>/ (e.g. https://usfoodgap.github.io/foodgap-preview/counties/tx/dallas-county/).
 
 ## Key pages
-- [Home](https://usfoodgap.github.io/foodgap-preview/): national totals and state list
+- [Interactive map (home)](https://usfoodgap.github.io/foodgap-preview/): county map with national totals; links to every state and county page
+- [States](https://usfoodgap.github.io/foodgap-preview/states/): all 50 states and DC
 - [FAQ](https://usfoodgap.github.io/foodgap-preview/faq/): definitions, food desert vs. food insecurity, severity index
 - [Data and methodology](https://usfoodgap.github.io/foodgap-preview/data/): sources, limitations, CSV download
-- [County CSV](https://usfoodgap.github.io/foodgap-preview/data/foodgap-usa-counties.csv)
+- [County CSV](https://usfoodgap.github.io/foodgap-preview/data/the-food-gap-counties.csv)
 - [About](https://usfoodgap.github.io/foodgap-preview/about/)
 
 ## Stories
