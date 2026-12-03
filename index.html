@@ -300,6 +300,35 @@
   .worst-s{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
   .p-foot{border-top:1px solid #bbb!important;font-size:9.5pt!important}
   }
+
+  /* Left intro caption (non-blocking). Sits over padded Pacific, above the legend. */
+  .intro{position:absolute;z-index:6;left:20px;top:76px;width:280px;max-height:calc(100% - 76px - 26px - 200px);
+    overflow:auto;background:rgba(18,24,31,.94);border:1px solid var(--line);border-radius:13px;
+    padding:12px 12px 10px;backdrop-filter:blur(8px);box-shadow:var(--shadow);color:var(--text)}
+  .intro .tag{color:var(--accent);font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin:0 28px 6px 0}
+  .intro h1{margin:0 0 6px;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .intro p{color:#cbd5df;font-size:12.5px;line-height:1.45;margin:0 0 6px}
+  .intro .kstat{display:flex;gap:8px;margin:8px 0 6px;flex-wrap:nowrap}
+  .intro .kstat > div{flex:1 1 0;min-width:0}
+  .intro .kstat .n{font-size:16px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1}
+  .intro .kstat .l{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-top:2px;line-height:1.2}
+  .intro-src{font-size:12px;color:var(--faint);margin:4px 0 0}
+  .intro-src button{background:none;border:0;padding:0;color:var(--muted);font:inherit;font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .intro-src a{color:var(--muted)}
+  .intro .version{margin-top:8px;font-size:10.5px;color:var(--faint)}
+  .intro .version-credit{color:var(--faint);font-weight:400}
+  .intro-toggle{position:absolute;top:8px;right:8px;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;
+    background:rgba(255,255,255,.06);color:var(--text);font-size:16px;line-height:1;cursor:pointer}
+  .intro-toggle:hover{background:rgba(255,255,255,.12)}
+  .intro-open{display:none;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;cursor:pointer;padding:2px 28px 2px 0}
+  .intro-open .tag{margin:0 0 2px;display:block}
+  .intro-open b{display:block;font-size:14px;font-weight:700;line-height:1.3}
+  .intro.collapsed{max-height:none;overflow:visible;padding:10px 12px}
+  .intro.collapsed .intro-body{display:none}
+  .intro.collapsed .intro-open{display:block}
+  @media (min-width:721px){
+    .legend{width:280px}
+  }
   @media (max-width:1040px){ .tagline{display:none} }
   @media (max-width:860px){ header .hstat{display:none} }
   @media (max-width:720px){
@@ -312,32 +341,42 @@
     .btn-ghost{min-height:44px;padding:9px 11px}
     .search{top:68px;left:12px;right:12px;width:auto;max-width:none}
     .search input{padding:11px 13px;font-size:16px}
-    .mobile-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;left:0;right:0;top:auto;bottom:0;position:fixed;z-index:9;
+    .mobile-tools{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;left:0;right:0;top:auto;bottom:0;position:fixed;z-index:9;
       background:rgba(14,20,27,.97);border-top:1px solid var(--line);backdrop-filter:blur(10px);
-      padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+      padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
     .mobile-tools .btn-ghost{display:flex;align-items:center;justify-content:center;text-align:center;
-      background:transparent;box-shadow:none;border:0;border-radius:9px;font-size:10px;font-weight:600;
-      min-height:46px;min-width:0;padding:4px 2px;white-space:normal;line-height:1.15;overflow:hidden}
+      background:transparent;box-shadow:none;border:0;border-radius:9px;font-size:9.5px;font-weight:600;
+      min-height:44px;min-width:0;padding:3px 1px;white-space:normal;line-height:1.15;overflow:hidden}
     .mobile-tools .btn-ghost:active{background:rgba(240,86,46,.18)}
     .filters{display:none}
     .filters.open{display:block;position:fixed;z-index:11;top:auto;left:0;right:0;width:auto;max-width:none;
-      bottom:calc(60px + env(safe-area-inset-bottom));max-height:62vh;overflow-y:auto;
+      bottom:calc(52px + env(safe-area-inset-bottom));max-height:62vh;overflow-y:auto;
       border-radius:16px 16px 0 0;padding:14px 16px 18px}
     .filters .sheet-close{display:flex;position:absolute;top:10px;right:10px;width:38px;height:38px;align-items:center;justify-content:center;
       border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.06);color:var(--text);font-size:18px;cursor:pointer}
     .chip,.seg button,.region-row{min-height:44px}
-    #map{bottom:calc(124px + env(safe-area-inset-bottom))}
-    .legend{position:fixed;left:0;right:0;width:auto;bottom:calc(60px + env(safe-area-inset-bottom));
+    #map{bottom:calc(108px + env(safe-area-inset-bottom))}
+    .legend{position:fixed;left:0;right:0;width:auto;bottom:calc(52px + env(safe-area-inset-bottom));
       border-radius:0;border-left:0;border-right:0;margin:0;padding:8px 14px;background:rgba(14,20,27,.97);z-index:8}
     .legend h4{margin:0 0 6px;font-size:10px}
     .legend .note{display:none}
     .maplibregl-ctrl-bottom-right{bottom:10px}
     .maplibregl-ctrl-bottom-left{bottom:10px}
     .maplibregl-ctrl-group{display:none}
-    .feedback-chip{bottom:calc(72px + env(safe-area-inset-bottom));right:12px}
-    .basemap-notice{left:12px;right:12px;width:auto;bottom:calc(150px + env(safe-area-inset-bottom))}
+.intro{left:12px;right:12px;top:122px;width:auto;max-height:none;padding:10px 12px;z-index:8}
+    .intro h1{font-size:16px;margin:0 0 6px}
+    .intro.collapsed{padding:8px 12px}
+    .intro.collapsed .intro-body{display:block}
+    .intro.collapsed .intro-copy,.intro.collapsed .intro-src,.intro.collapsed .version,.intro.collapsed .intro-open{display:none}
+    .intro.collapsed h1{font-size:14px;margin:0 28px 4px 0}
+    .intro.collapsed .kstat{margin:4px 0 0}
+    .intro.collapsed .kstat .n{font-size:16px}
+    body.panel-open .intro{display:none}
+    .feedback-chip{bottom:calc(64px + env(safe-area-inset-bottom));right:12px}
+    .basemap-notice{left:12px;right:12px;width:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
+    .filter-toast{left:12px;right:12px;top:auto;width:auto;max-width:none;bottom:calc(118px + env(safe-area-inset-bottom))}
+    /* feedback/basemap/toast bottoms set in .intro mobile block */
     .geo-note,body.panel-open .geo-note{top:68px;left:12px;right:12px;width:auto;max-width:none}
-    .filter-toast{left:12px;right:12px;top:auto;width:auto;max-width:none;bottom:calc(150px + env(safe-area-inset-bottom))}
     .panel{overscroll-behavior:contain;visibility:hidden;transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s .35s}
     .panel.open{visibility:visible;transition:transform .32s cubic-bezier(.4,0,.2,1)}
     .panel::before{content:"";display:block;position:sticky;top:6px;z-index:11;width:44px;height:4px;margin:0 auto 2px;border-radius:3px;background:rgba(255,255,255,.28)}
@@ -527,18 +566,32 @@
   <button class="close" id="panel-close" aria-label="Close">&times;</button>
   <div id="panel-body"></div>
 </div>
-<div class="modal-bg open" id="modal">
+<aside class="intro" id="intro" aria-label="About this map">
+  <button type="button" class="intro-toggle" id="intro-toggle" aria-expanded="true" aria-controls="intro-body" title="Hide caption">–</button>
+  <button type="button" class="intro-open" id="intro-open" aria-expanded="false"><span class="tag">The Food Gap</span><b>About this map</b></button>
+  <div class="intro-body" id="intro-body">
+    <div class="tag">The Food Gap · United States</div>
+    <h1>Which communities face the greatest risk of food insecurity?</h1>
+    <div class="intro-copy">
+    <p>When a household's income falls too low, reliable access to enough healthy food is often the first thing to go.</p>
+    <p>This map shows <b>2,083 U.S. counties that contain food-desert tracts</b> — not every U.S. county — shaded by a <b>custom severity index</b> from USDA Food Access Research Atlas (2019) tract data.</p>
+    </div>
+    <div class="kstat">
+      <div><div class="n" id="m-areas">—</div><div class="l">counties with deserts</div></div>
+      <div><div class="n" id="m-people">—</div><div class="l">people with low food access</div></div>
+      <div><div class="n" id="m-provs">—</div><div class="l">states + DC</div></div>
+    </div>
+    <p class="intro-src"><button type="button" id="intro-sources">Sources</button> · <a href="about/">About</a> · <a href="data/">Data</a></p>
+    <div class="version">Version <span id="app-version">—</span><span class="version-credit"> · Chris H</span></div>
+  </div>
+</aside>
+<div class="modal-bg" id="modal">
   <div class="modal">
     <div class="splash-scroll">
     <div class="tag">THE FOOD GAP · UNITED STATES</div>
     <h1>Which American communities face the greatest risk of food insecurity?</h1>
     <p>When a household's income falls too low, reliable access to enough healthy food is often the first thing to go. Low income is the strongest predictor of household food insecurity in the United States.</p>
     <p>This map shows <b>2,083 U.S. counties that contain food-desert tracts</b> — not every U.S. county — shaded by a <b>custom severity index</b> from USDA Food Access Research Atlas (2019) tract data.</p>
-    <div class="kstat">
-      <div><div class="n" id="m-areas">—</div><div class="l">counties with deserts</div></div>
-      <div><div class="n" id="m-people">—</div><div class="l">people with low food access</div></div>
-      <div><div class="n" id="m-provs">—</div><div class="l">states + DC</div></div>
-    </div>
     <div class="src">
       Data: <a href="https://www.ers.usda.gov/data-products/food-access-research-atlas/" target="_blank" rel="noopener">USDA ERS Food Access Research Atlas (2019)</a>,
       CDC USALEEP, U.S. Census population estimates, USDA Food Environment Atlas (stores),
@@ -550,9 +603,8 @@
     </div>
     </div>
     <div class="splash-footer">
-    <button class="cta" id="enter-btn">Enter the national map</button>
-    <p class="splash-hint">Click a state for statewide stats, then dig into counties for desert tracts, people with low food access, stores, and modelled grocery context. Severity is <b>not</b> a published USDA county LILA percentage.</p>
-    <div class="version">Version <span id="app-version">—</span><span class="version-credit"> · Chris H</span></div>
+    <button class="cta" id="enter-btn">Close</button>
+    <div class="version">Version <span class="about-version"></span><span class="version-credit"> · Chris H</span></div>
     </div>
   </div>
 </div>
@@ -764,12 +816,10 @@ window.addEventListener("DOMContentLoaded",function(){
       '<h1 id="about-title">Which American communities face the greatest risk of food insecurity?</h1>'+
       '<p>When a household\'s income falls too low, reliable access to enough healthy food is often the first thing to go. Low income is the strongest predictor of household food insecurity in the United States.</p>'+
       '<p>This map shows <b>2,083 U.S. counties that contain food-desert tracts</b> — not every U.S. county — shaded by a <b>custom severity index</b> from USDA Food Access Research Atlas (2019) tract data.</p>'+
-      '<div class="kstat"><div><div class="n" id="m-areas">—</div><div class="l">counties with deserts</div></div><div><div class="n" id="m-people">—</div><div class="l">people with low food access</div></div><div><div class="n" id="m-provs">—</div><div class="l">states + DC</div></div></div>'+
       '<div class="src">Data: <a href="https://www.ers.usda.gov/data-products/food-access-research-atlas/" target="_blank" rel="noopener">USDA ERS Food Access Research Atlas (2019)</a>, CDC USALEEP, U.S. Census, USDA Food Environment Atlas, and <a href="https://www.bls.gov/cex/" target="_blank" rel="noopener">BLS Consumer Expenditure Survey</a> (national food-at-home baseline used to model weekly grocery estimates). Basemap © OpenFreeMap · OpenStreetMap contributors. Built from U.S. federal public-domain sources; not an official USDA, CDC, Census, or BLS product. Privacy: static site, no accounts, no forms, no cookies, no analytics. See <a href="privacy/" target="_blank" rel="noopener">Privacy note</a>.</div>'+
       '</div><div class="splash-footer">'+
-      '<button class="cta" id="enter-btn">Enter the national map</button>'+
-      '<p class="splash-hint">Click a state for statewide stats, then dig into counties for desert tracts, people with low food access, stores, and modelled grocery context. Severity is <b>not</b> a published USDA county LILA percentage.</p>'+
-      '<div class="version">Version <span id="app-version">—</span><span class="version-credit"> · Chris H</span></div></div>';
+      '<button class="cta" id="enter-btn">Close</button>'+
+      '<div class="version">Version <span class="about-version"></span><span class="version-credit"> · Chris H</span></div></div>';
   }
 
   function methodHtml(){
@@ -791,6 +841,28 @@ window.addEventListener("DOMContentLoaded",function(){
     var enter=document.getElementById("enter-btn"), methodClose=document.getElementById("method-close");
     if(enter) enter.onclick=function(){ modalEl.classList.remove("open"); };
     if(methodClose) methodClose.onclick=function(){ methodEl.classList.remove("open"); };
+    var src=document.getElementById("intro-sources");
+    if(src) src.onclick=function(){ methodEl.classList.add("open"); };
+  }
+  function setIntroCollapsed(collapsed, refit){
+    var intro=document.getElementById("intro"), tog=document.getElementById("intro-toggle"), openBtn=document.getElementById("intro-open");
+    if(!intro) return;
+    intro.classList.toggle("collapsed", !!collapsed);
+    if(tog){ tog.setAttribute("aria-expanded", collapsed?"false":"true"); tog.textContent=collapsed?"+":"–"; tog.title=collapsed?"Show caption":"Hide caption"; }
+    if(openBtn) openBtn.setAttribute("aria-expanded", collapsed?"false":"true");
+    try{ localStorage.setItem("fg-intro-collapsed", collapsed?"1":"0"); }catch(e){}
+    if(refit && typeof fit==="function") fit({duration:400});
+  }
+  function setupIntro(){
+    var intro=document.getElementById("intro"), tog=document.getElementById("intro-toggle"), openBtn=document.getElementById("intro-open");
+    if(!intro) return;
+    var stored=null;
+    try{ stored=localStorage.getItem("fg-intro-collapsed"); }catch(e){}
+    var isMob=window.innerWidth<=720;
+    var collapsed = stored===null ? isMob : stored==="1";
+    setIntroCollapsed(collapsed, false);
+    if(tog) tog.onclick=function(){ setIntroCollapsed(!intro.classList.contains("collapsed"), true); };
+    if(openBtn) openBtn.onclick=function(){ setIntroCollapsed(false, true); };
   }
 
   function renderLanguage(){
@@ -823,7 +895,8 @@ window.addEventListener("DOMContentLoaded",function(){
     setTxt("data-table-tag",tr("tableTag")); setTxt("data-table-title",tr("tableTitle")); setTxt("th-region",tr("tableRegion")); setTxt("th-province",tr("tableProvince"));
     setTxt("dt-rate",tr("tableRate")); setTxt("dt-people",tr("tablePeople")); setTxt("dt-setting",tr("tableSetting")); setTxt("data-table-close",tr("tableClose"));
     var tableSearchEl=document.getElementById("table-search"); if(tableSearchEl){tableSearchEl.placeholder=tr("tableSearch"); tableSearchEl.setAttribute("aria-label",tr("tableSearchAria"));}
-    bindModals(); refreshHeadlines(); renderDataTable();
+    bindModals(); setupIntro(); refreshHeadlines(); renderDataTable();
+    document.querySelectorAll(".about-version").forEach(function(el){ el.textContent=APP_VERSION; });
     if(resultsEl&&resultsEl.classList.contains("open")) renderSearchResults();
   }
 
@@ -1114,7 +1187,20 @@ window.addEventListener("DOMContentLoaded",function(){
       },40);
     });
   }
-  function fit(){ fitSafe(HOME,{padding:MOB()?{top:130,bottom:24,left:12,right:12}:{top:120,bottom:44,left:44,right:300},duration:0}); }
+  function introPad(animate){
+    if(MOB()){
+      var intro=document.getElementById("intro"), top=200;
+      try{
+        var mr=map.getContainer().getBoundingClientRect();
+        if(intro){ var ir=intro.getBoundingClientRect(); top=Math.max(160, Math.round(ir.bottom-mr.top)+12); }
+      }catch(e){}
+      return {top:top,bottom:24,left:12,right:12};
+    }
+    var intro=document.getElementById("intro");
+    var collapsed=intro && intro.classList.contains("collapsed");
+    return {top:120,bottom:44,left:collapsed?56:330,right:300};
+  }
+  function fit(opts){ opts=opts||{}; fitSafe(HOME,{padding:introPad(),duration:opts.duration||0}); }
   function hasDivisionSource(){ return map.getSource && !!map.getSource("divisions"); }
   var basemapFailed=false;
   function showBasemapFallback(){
