@@ -84,22 +84,43 @@ footer.site{background:var(--dark);color:#9aa7b4;font-size:14px;padding:18px 0 2
 .page-faq .qa p{margin:0 0 8px}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Third in the nation: hunger in Dallas–Fort Worth","description":"1,316,420 people in the 25-county DFW region face food insecurity, including 441,860 children. Only Los Angeles and New York count more.","author":{"@type":"Person","name":"Chris H"},"publisher":{"@type":"Organization","name":"The Food Gap","logo":{"@type":"ImageObject","url":"https://usfoodgap.github.io/foodgap-preview/apple-touch-icon.png"}},"datePublished":"2026-11-29","dateModified":"2026-11-29","image":"https://usfoodgap.github.io/foodgap-preview/og-image.png","mainEntityOfPage":"https://usfoodgap.github.io/foodgap-preview/stories/dfw-third-in-the-nation/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://usfoodgap.github.io/foodgap-preview/"},{"@type":"ListItem","position":2,"name":"Stories","item":"https://usfoodgap.github.io/foodgap-preview/stories/"},{"@type":"ListItem","position":3,"name":"Third in the nation: hunger in Dallas–Fort Worth","item":"https://usfoodgap.github.io/foodgap-preview/stories/dfw-third-in-the-nation/"}]}</script>
-<script data-goatcounter="https://GOATCOUNTER_CODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>window.goatcounter=window.goatcounter||{};window.goatcounter.no_onload=location.hostname!=="www.foodgapusa.com";window.goatcounter.no_events=location.hostname!=="www.foodgapusa.com";</script>
+<script data-goatcounter="https://foodgapusa.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>(function(){
   var DL=/\.(csv|json|zip|geojson|xlsx|pdf)(\?|#|$)/i;
+  function liveHost(){ return location.hostname === "www.foodgapusa.com"; }
+  function isTrackedLink(a){
+    var href=a.getAttribute("href");
+    if(!href || href.charAt(0)==="#" || href.slice(0,7)==="mailto:" || href.slice(0,11)==="javascript:") return null;
+    var abs; try{ abs=new URL(href, location.href); }catch(err){ return null; }
+    var outbound=abs.host && abs.host!==location.host;
+    var download=a.hasAttribute("download") || DL.test(abs.pathname);
+    if(!outbound && !download) return null;
+    if(download) return "download:"+decodeURIComponent(abs.pathname.split("/").pop()||abs.pathname);
+    return "outbound:"+abs.host+abs.pathname;
+  }
+  function tagLinks(){
+    var links=document.querySelectorAll("a[href]");
+    for(var i=0;i<links.length;i++){
+      var a=links[i];
+      if(a.getAttribute("data-goatcounter-click")) continue;
+      var path=isTrackedLink(a);
+      if(path) a.setAttribute("data-goatcounter-click", path);
+    }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tagLinks);
+  else tagLinks();
   document.addEventListener("click", function(e){
     var a=e.target.closest && e.target.closest("a[href]");
     if(!a) return;
-    var href=a.getAttribute("href");
-    if(!href || href.charAt(0)==="#" || href.slice(0,7)==="mailto:" || href.slice(0,11)==="javascript:") return;
-    var abs; try{ abs=new URL(href, location.href); }catch(err){ return; }
-    var outbound=abs.host && abs.host!==location.host;
-    var download=a.hasAttribute("download") || DL.test(abs.pathname);
-    if(!outbound && !download) return;
-    if(a.getAttribute("data-goatcounter-click")) return;
-    var path=download ? ("download:"+decodeURIComponent(abs.pathname.split("/").pop()||abs.pathname)) : ("outbound:"+abs.host+abs.pathname);
+    var path=a.getAttribute("data-goatcounter-click") || (isTrackedLink(a)||"");
+    if(!path) return;
+    if(!a.getAttribute("data-goatcounter-click")) a.setAttribute("data-goatcounter-click", path);
+    // Host guard: never send events off the live hostname (preview, local, github.io).
+    if(!liveHost()) return;
     if(window.goatcounter && goatcounter.count){
-      goatcounter.count({path:path, title:(a.textContent||"").trim()||path, event:true});
+      // count.js also handles data-goatcounter-click when no_events is false;
+      // this is a fallback for dynamically added links.
     }
   }, true);
 })();

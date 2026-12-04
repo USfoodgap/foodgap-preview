@@ -84,22 +84,43 @@ footer.site{background:var(--dark);color:#9aa7b4;font-size:14px;padding:18px 0 2
 .page-faq .qa p{margin:0 0 8px}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Food-desert indicators for Hanover County, Virginia","description":"Hanover County, Virginia has 1 food-desert census tract in the USDA Food Access Research Atlas (2019), with about 2,225 people with low food access. Its severity score is 47 out of 100 (Moderate), ranking 30th of 86 affected counties in Virginia and 944th of 2,083 nationally.","url":"https://usfoodgap.github.io/foodgap-preview/counties/va/hanover-county/","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"The Food Gap"},"temporalCoverage":"2019/2024","spatialCoverage":{"@type":"Place","name":"Hanover County, Virginia","geo":{"@type":"GeoCoordinates","latitude":37.8798,"longitude":-77.5674},"identifier":{"@type":"PropertyValue","propertyID":"FIPS","value":"51085"}},"variableMeasured":[{"@type":"PropertyValue","name":"Food-desert severity index","value":47,"minValue":0,"maxValue":100},{"@type":"PropertyValue","name":"Food-desert census tracts","value":1},{"@type":"PropertyValue","name":"People with low food access","value":2225}],"isBasedOn":"https://www.ers.usda.gov/data-products/food-access-research-atlas/","license":"https://creativecommons.org/publicdomain/zero/1.0/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many food deserts are in Hanover County, VA?","acceptedAnswer":{"@type":"Answer","text":"Hanover County, VA has 1 food-desert census tract in the USDA Food Access Research Atlas (2019), with about 2,225 people with low food access."}},{"@type":"Question","name":"What is the food-desert severity score for Hanover County, VA?","acceptedAnswer":{"@type":"Answer","text":"The custom severity index is 47 out of 100 (Moderate). That ranks 30th of 86 affected counties in Virginia and 944th of 2,083 nationally. The average among U.S. counties with food-desert tracts is 45/100. This is a custom index from USDA Atlas tract indicators, not a published USDA county rate."}},{"@type":"Question","name":"How does Hanover County compare with the United States on income, poverty and vehicle access?","acceptedAnswer":{"@type":"Answer","text":"In Hanover County, the poverty rate is 18.3% (U.S. 14.4%); median family income is $68,534 (U.S. $78,900); the share of households with no vehicle is 7.3% (U.S. 8.7%)."}},{"@type":"Question","name":"Where does the data for Hanover County come from?","acceptedAnswer":{"@type":"Answer","text":"Food-desert tracts and the severity index come from the USDA ERS Food Access Research Atlas (2019). Population is a U.S. Census Bureau estimate (2023). Grocery store counts come from the USDA Food Environment Atlas. Life expectancy, where available, is from CDC USALEEP. Weekly grocery spend is a modeled estimate from the BLS Consumer Expenditure Survey (2024). See the data and methodology page for sources and limitations."}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://usfoodgap.github.io/foodgap-preview/"},{"@type":"ListItem","position":2,"name":"States","item":"https://usfoodgap.github.io/foodgap-preview/states/"},{"@type":"ListItem","position":3,"name":"Virginia","item":"https://usfoodgap.github.io/foodgap-preview/states/virginia/"},{"@type":"ListItem","position":4,"name":"Hanover County","item":"https://usfoodgap.github.io/foodgap-preview/counties/va/hanover-county/"}]}</script>
-<script data-goatcounter="https://GOATCOUNTER_CODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>window.goatcounter=window.goatcounter||{};window.goatcounter.no_onload=location.hostname!=="www.foodgapusa.com";window.goatcounter.no_events=location.hostname!=="www.foodgapusa.com";</script>
+<script data-goatcounter="https://foodgapusa.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>(function(){
   var DL=/\.(csv|json|zip|geojson|xlsx|pdf)(\?|#|$)/i;
+  function liveHost(){ return location.hostname === "www.foodgapusa.com"; }
+  function isTrackedLink(a){
+    var href=a.getAttribute("href");
+    if(!href || href.charAt(0)==="#" || href.slice(0,7)==="mailto:" || href.slice(0,11)==="javascript:") return null;
+    var abs; try{ abs=new URL(href, location.href); }catch(err){ return null; }
+    var outbound=abs.host && abs.host!==location.host;
+    var download=a.hasAttribute("download") || DL.test(abs.pathname);
+    if(!outbound && !download) return null;
+    if(download) return "download:"+decodeURIComponent(abs.pathname.split("/").pop()||abs.pathname);
+    return "outbound:"+abs.host+abs.pathname;
+  }
+  function tagLinks(){
+    var links=document.querySelectorAll("a[href]");
+    for(var i=0;i<links.length;i++){
+      var a=links[i];
+      if(a.getAttribute("data-goatcounter-click")) continue;
+      var path=isTrackedLink(a);
+      if(path) a.setAttribute("data-goatcounter-click", path);
+    }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tagLinks);
+  else tagLinks();
   document.addEventListener("click", function(e){
     var a=e.target.closest && e.target.closest("a[href]");
     if(!a) return;
-    var href=a.getAttribute("href");
-    if(!href || href.charAt(0)==="#" || href.slice(0,7)==="mailto:" || href.slice(0,11)==="javascript:") return;
-    var abs; try{ abs=new URL(href, location.href); }catch(err){ return; }
-    var outbound=abs.host && abs.host!==location.host;
-    var download=a.hasAttribute("download") || DL.test(abs.pathname);
-    if(!outbound && !download) return;
-    if(a.getAttribute("data-goatcounter-click")) return;
-    var path=download ? ("download:"+decodeURIComponent(abs.pathname.split("/").pop()||abs.pathname)) : ("outbound:"+abs.host+abs.pathname);
+    var path=a.getAttribute("data-goatcounter-click") || (isTrackedLink(a)||"");
+    if(!path) return;
+    if(!a.getAttribute("data-goatcounter-click")) a.setAttribute("data-goatcounter-click", path);
+    // Host guard: never send events off the live hostname (preview, local, github.io).
+    if(!liveHost()) return;
     if(window.goatcounter && goatcounter.count){
-      goatcounter.count({path:path, title:(a.textContent||"").trim()||path, event:true});
+      // count.js also handles data-goatcounter-click when no_events is false;
+      // this is a fallback for dynamically added links.
     }
   }, true);
 })();

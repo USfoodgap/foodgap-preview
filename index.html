@@ -487,22 +487,43 @@
   @media (max-width:700px){.fg-two{grid-template-columns:1fr}.fg-feature{grid-template-columns:1fr}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"The Food Gap","url":"https://usfoodgap.github.io/foodgap-preview/","description":"Interactive food-desert severity map and data for 2083 U.S. counties, built on USDA Food Access Research Atlas and related public data."}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"The Food Gap","url":"https://usfoodgap.github.io/foodgap-preview/","logo":"https://usfoodgap.github.io/foodgap-preview/apple-touch-icon.png","founder":{"@type":"Person","name":"Chris H"},"email":"foodgap-feedback@agentmail.to"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"The Food Gap: food-desert indicators for 2083 U.S. counties","description":"County-level food-desert severity index, tract counts and people with low food access for U.S. counties that contain USDA low-income, low-access census tracts.","url":"https://usfoodgap.github.io/foodgap-preview/","isAccessibleForFree":true,"license":"https://creativecommons.org/publicdomain/zero/1.0/","creator":{"@type":"Organization","name":"The Food Gap","url":"https://usfoodgap.github.io/foodgap-preview/"},"temporalCoverage":"2019/2024","spatialCoverage":{"@type":"Place","name":"United States"},"isBasedOn":"https://www.ers.usda.gov/data-products/food-access-research-atlas/","distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://usfoodgap.github.io/foodgap-preview/data/the-food-gap-counties.csv"}]}</script>
-<script data-goatcounter="https://GOATCOUNTER_CODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>window.goatcounter=window.goatcounter||{};window.goatcounter.no_onload=location.hostname!=="www.foodgapusa.com";window.goatcounter.no_events=location.hostname!=="www.foodgapusa.com";</script>
+<script data-goatcounter="https://foodgapusa.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>(function(){
   var DL=/\.(csv|json|zip|geojson|xlsx|pdf)(\?|#|$)/i;
+  function liveHost(){ return location.hostname === "www.foodgapusa.com"; }
+  function isTrackedLink(a){
+    var href=a.getAttribute("href");
+    if(!href || href.charAt(0)==="#" || href.slice(0,7)==="mailto:" || href.slice(0,11)==="javascript:") return null;
+    var abs; try{ abs=new URL(href, location.href); }catch(err){ return null; }
+    var outbound=abs.host && abs.host!==location.host;
+    var download=a.hasAttribute("download") || DL.test(abs.pathname);
+    if(!outbound && !download) return null;
+    if(download) return "download:"+decodeURIComponent(abs.pathname.split("/").pop()||abs.pathname);
+    return "outbound:"+abs.host+abs.pathname;
+  }
+  function tagLinks(){
+    var links=document.querySelectorAll("a[href]");
+    for(var i=0;i<links.length;i++){
+      var a=links[i];
+      if(a.getAttribute("data-goatcounter-click")) continue;
+      var path=isTrackedLink(a);
+      if(path) a.setAttribute("data-goatcounter-click", path);
+    }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tagLinks);
+  else tagLinks();
   document.addEventListener("click", function(e){
     var a=e.target.closest && e.target.closest("a[href]");
     if(!a) return;
-    var href=a.getAttribute("href");
-    if(!href || href.charAt(0)==="#" || href.slice(0,7)==="mailto:" || href.slice(0,11)==="javascript:") return;
-    var abs; try{ abs=new URL(href, location.href); }catch(err){ return; }
-    var outbound=abs.host && abs.host!==location.host;
-    var download=a.hasAttribute("download") || DL.test(abs.pathname);
-    if(!outbound && !download) return;
-    if(a.getAttribute("data-goatcounter-click")) return;
-    var path=download ? ("download:"+decodeURIComponent(abs.pathname.split("/").pop()||abs.pathname)) : ("outbound:"+abs.host+abs.pathname);
+    var path=a.getAttribute("data-goatcounter-click") || (isTrackedLink(a)||"");
+    if(!path) return;
+    if(!a.getAttribute("data-goatcounter-click")) a.setAttribute("data-goatcounter-click", path);
+    // Host guard: never send events off the live hostname (preview, local, github.io).
+    if(!liveHost()) return;
     if(window.goatcounter && goatcounter.count){
-      goatcounter.count({path:path, title:(a.textContent||"").trim()||path, event:true});
+      // count.js also handles data-goatcounter-click when no_events is false;
+      // this is a fallback for dynamically added links.
     }
   }, true);
 })();
@@ -1555,7 +1576,7 @@ window.addEventListener("DOMContentLoaded",function(){
   }
   function slugFile(s){ return String(s||"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
   function downloadCsvBlob(filename, body){
-    try{ if(window.goatcounter&&goatcounter.count) goatcounter.count({path:"download:"+filename, title:filename, event:true}); }catch(e){}
+    try{ if(location.hostname==="www.foodgapusa.com"&&window.goatcounter&&goatcounter.count) goatcounter.count({path:"download:"+filename, title:filename, event:true}); }catch(e){}
     var blob=new Blob([body],{type:"text/csv;charset=utf-8"});
     var a=document.createElement("a");
     a.href=URL.createObjectURL(blob);

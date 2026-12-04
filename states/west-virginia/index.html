@@ -84,22 +84,43 @@ footer.site{background:var(--dark);color:#9aa7b4;font-size:14px;padding:18px 0 2
 .page-faq .qa p{margin:0 0 8px}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Food deserts in West Virginia by county","description":"West Virginia has 36 counties with food-desert census tracts in the USDA Food Access Research Atlas (2019), containing 66 low-income, low-access tracts and about 118,638 people with low food access. Its highest severity score is in Mingo County (71/100), and the most people with low food access live in Raleigh County (18,948). It ranks 35th of 51 for people with low food access and 27th for number of affected counties.","url":"https://usfoodgap.github.io/foodgap-preview/states/west-virginia/","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"The Food Gap"},"temporalCoverage":"2019/2024","spatialCoverage":{"@type":"AdministrativeArea","name":"West Virginia, United States"},"variableMeasured":["Food-desert severity index (0-100)","Food-desert census tracts","People with low food access"],"isBasedOn":"https://www.ers.usda.gov/data-products/food-access-research-atlas/","license":"https://creativecommons.org/publicdomain/zero/1.0/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many counties in West Virginia have food deserts?","acceptedAnswer":{"@type":"Answer","text":"West Virginia has 36 counties with food-desert census tracts in the USDA Food Access Research Atlas (2019), containing 66 low-income, low-access tracts and about 118,638 people with low food access."}},{"@type":"Question","name":"Which West Virginia county has the highest food-desert severity?","acceptedAnswer":{"@type":"Answer","text":"Mingo County has the highest custom severity index in West Virginia, at 71 out of 100 (Very high). The most people with low food access live in Raleigh County (18,948 people)."}},{"@type":"Question","name":"How does West Virginia rank nationally for food deserts?","acceptedAnswer":{"@type":"Answer","text":"West Virginia ranks 35th of 51 states and DC for people with low food access and 27th for the number of counties with food-desert tracts. The population-weighted average severity of its affected counties is 52/100 (High); the U.S. average among affected counties is 45/100."}},{"@type":"Question","name":"Where does the West Virginia food-desert data come from?","acceptedAnswer":{"@type":"Answer","text":"County tract counts and the custom severity index come from the USDA ERS Food Access Research Atlas (2019). State averages are weighted by county population. Grocery, income and spend figures are rolled up from the county sources listed on the data and methodology page. This is not an official USDA state ranking."}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://usfoodgap.github.io/foodgap-preview/"},{"@type":"ListItem","position":2,"name":"States","item":"https://usfoodgap.github.io/foodgap-preview/states/"},{"@type":"ListItem","position":3,"name":"West Virginia","item":"https://usfoodgap.github.io/foodgap-preview/states/west-virginia/"}]}</script>
-<script data-goatcounter="https://GOATCOUNTER_CODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>window.goatcounter=window.goatcounter||{};window.goatcounter.no_onload=location.hostname!=="www.foodgapusa.com";window.goatcounter.no_events=location.hostname!=="www.foodgapusa.com";</script>
+<script data-goatcounter="https://foodgapusa.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>(function(){
   var DL=/\.(csv|json|zip|geojson|xlsx|pdf)(\?|#|$)/i;
+  function liveHost(){ return location.hostname === "www.foodgapusa.com"; }
+  function isTrackedLink(a){
+    var href=a.getAttribute("href");
+    if(!href || href.charAt(0)==="#" || href.slice(0,7)==="mailto:" || href.slice(0,11)==="javascript:") return null;
+    var abs; try{ abs=new URL(href, location.href); }catch(err){ return null; }
+    var outbound=abs.host && abs.host!==location.host;
+    var download=a.hasAttribute("download") || DL.test(abs.pathname);
+    if(!outbound && !download) return null;
+    if(download) return "download:"+decodeURIComponent(abs.pathname.split("/").pop()||abs.pathname);
+    return "outbound:"+abs.host+abs.pathname;
+  }
+  function tagLinks(){
+    var links=document.querySelectorAll("a[href]");
+    for(var i=0;i<links.length;i++){
+      var a=links[i];
+      if(a.getAttribute("data-goatcounter-click")) continue;
+      var path=isTrackedLink(a);
+      if(path) a.setAttribute("data-goatcounter-click", path);
+    }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", tagLinks);
+  else tagLinks();
   document.addEventListener("click", function(e){
     var a=e.target.closest && e.target.closest("a[href]");
     if(!a) return;
-    var href=a.getAttribute("href");
-    if(!href || href.charAt(0)==="#" || href.slice(0,7)==="mailto:" || href.slice(0,11)==="javascript:") return;
-    var abs; try{ abs=new URL(href, location.href); }catch(err){ return; }
-    var outbound=abs.host && abs.host!==location.host;
-    var download=a.hasAttribute("download") || DL.test(abs.pathname);
-    if(!outbound && !download) return;
-    if(a.getAttribute("data-goatcounter-click")) return;
-    var path=download ? ("download:"+decodeURIComponent(abs.pathname.split("/").pop()||abs.pathname)) : ("outbound:"+abs.host+abs.pathname);
+    var path=a.getAttribute("data-goatcounter-click") || (isTrackedLink(a)||"");
+    if(!path) return;
+    if(!a.getAttribute("data-goatcounter-click")) a.setAttribute("data-goatcounter-click", path);
+    // Host guard: never send events off the live hostname (preview, local, github.io).
+    if(!liveHost()) return;
     if(window.goatcounter && goatcounter.count){
-      goatcounter.count({path:path, title:(a.textContent||"").trim()||path, event:true});
+      // count.js also handles data-goatcounter-click when no_events is false;
+      // this is a fallback for dynamically added links.
     }
   }, true);
 })();
