@@ -263,12 +263,12 @@ def build_home():
   .fg-banner{height:30px;line-height:30px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#3a2a05;color:#ffe2a3;font-size:13px;text-align:center;padding:0 10px}
   .fg-banner a{color:#ffd27a}
   .fg-app{position:relative;height:calc(100vh - var(--bnr));height:calc(100dvh - var(--bnr));overflow:hidden;transform:translateZ(0)}
-  header .fg-nav{text-decoration:none;display:inline-flex;align-items:center}
+  header .fg-nav,.header-actions .fg-nav,.right-col .fg-nav{text-decoration:none;display:inline-flex;align-items:center}
   .fg-more{position:absolute;z-index:5;left:50%%;bottom:24px;transform:translateX(-50%%);background:rgba(18,24,31,.92);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 14px;font-size:13px;text-decoration:none}
   .fg-full{display:block;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--accent);border-radius:9px;color:#ffb59c;text-decoration:none;font-weight:600}
   .fg-full:hover{background:rgba(240,86,46,.12)}
   @media (max-width:640px){
-    header .fg-nav{display:none}
+    header .fg-nav,.header-actions .fg-nav,.right-col .fg-nav{display:none}
     .fg-more{display:none}
     .fg-app{height:calc(100vh - var(--bnr) - 56px);height:calc(100dvh - var(--bnr) - 56px)}
   }
@@ -303,8 +303,8 @@ def build_home():
     sub("The briefing, privacy, licence, and launch documents remain available in this release package.",
         'Every state and county also has its own page: <a href="states/">browse by state</a>, or read the <a href="stories/">stories</a>, <a href="faq/">FAQ</a> and <a href="data/">data notes</a>.')
     nav = ''.join('  <a class="btn-ghost fg-nav" href="%s">%s</a>\n' % (u, n) for n, u in [("States", "states/"), ("Stories", "stories/"), ("FAQ", "faq/")])
-    sub('  <button class="btn-ghost" id="us-csv-btn">Download US CSV</button>\n</header>',
-        '  <button class="btn-ghost" id="us-csv-btn">Download US CSV</button>\n' + nav + '</header>')
+    sub('  <button class="btn-ghost" id="us-csv-btn" aria-label="Download US CSV">Download CSV</button>\n  </div>',
+        '  <button class="btn-ghost" id="us-csv-btn" aria-label="Download US CSV">Download CSV</button>\n' + nav + '  </div>')
     sub('href="PRIVACY.md"', 'href="privacy/"', 2)
     assert t.count(' · ' + FOUNDER + '</span>') >= 2  # map-src credit line pre-set to the founder short name
     # map panel -> static pages
