@@ -77,9 +77,11 @@
   .mobile-tools .btn-ghost{flex:1;background:rgba(18,24,31,.92);backdrop-filter:blur(8px);box-shadow:var(--shadow)}
   .filters .sheet-close{display:none}
   .right-col{position:absolute;z-index:8;top:10px;right:16px;width:300px;max-width:calc(100vw - 32px);
-    max-height:calc(100% - 20px);display:flex;flex-direction:column;gap:8px;pointer-events:none;
-    overflow-x:hidden;overflow-y:auto}
+    max-height:calc(100% - 120px);display:flex;flex-direction:column;gap:8px;pointer-events:none;
+    overflow:hidden}
   .right-col > *{pointer-events:auto;flex:none}
+  .right-col .filters{flex:0 1 auto;min-height:0;overflow-y:auto}
+  .right-col .map-credit{flex:0 0 auto}
   .header-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-start}
   .header-actions .btn-ghost{min-height:32px;padding:4px 8px;font-size:12px;
     background:rgba(11,15,20,.62);border:1px solid rgba(231,237,243,.18);
@@ -1209,40 +1211,85 @@ window.addEventListener("DOMContentLoaded",function(){
   }
   function introPad(){
     placeMobileChrome();
-    if(MOB()){
-      var top=200;
-      try{
-        var mr=map.getContainer().getBoundingClientRect();
-        var col=document.getElementById("right-col");
-        if(col){ var ir=col.getBoundingClientRect(); top=Math.max(120, Math.round(ir.bottom-mr.top)+10); }
-      }catch(e){}
-      return {top:top,bottom:24,left:10,right:10};
-    }
-    /* Lower 48 uses almost the full map width. Small right margin: the East Coast may sit
-       slightly under the translucent right panel; users can pan. Top padding clears the header. */
-    var top=88, bottom=32, left=16, right=28;
+    var top=200;
     try{
       var mr=map.getContainer().getBoundingClientRect();
-      var mast=document.getElementById("mast");
-      if(mast) top=Math.max(56, Math.round(mast.getBoundingClientRect().bottom-mr.top)+8);
+      var col=document.getElementById("right-col");
+      if(col){ var ir=col.getBoundingClientRect(); top=Math.max(120, Math.round(ir.bottom-mr.top)+10); }
     }catch(e){}
-    return {top:top,bottom:bottom,left:left,right:right};
+    return {top:top,bottom:24,left:10,right:10};
   }
-  function hugWest(){
-    if(MOB()) return;
+  /* Desktop national view: fit the lower 48 to WIDTH so Maine sits under the glass
+     right panel (no empty band to the right of the US). Height may overflow. */
+  var WA_LNG=-124.7, ME_LNG=-66.9, SOUTH_LAT=24.3, NORTH_LAT=49.5, HOME_LEFT=16;
+  function maineTargetX(){
+    var c=map.getContainer(), mapW=c.clientWidth, meTarget=Math.round(mapW*0.92);
     try{
-      var target=16;
-      var p=map.project({lng:-124.7, lat:49.0});
-      var dx=p.x-target;
-      if(dx>12) map.panBy([dx, 0], {duration:0});
+      var mr=c.getBoundingClientRect(), col=document.getElementById("right-col");
+      if(col){
+        var cr=col.getBoundingClientRect();
+        if(cr.width>40){
+          var panelLeft=cr.left-mr.left;
+          meTarget=Math.min(mapW-8, Math.max(panelLeft+80, Math.round(mapW*0.90)));
+        }
+      }
+    }catch(e){}
+    return meTarget;
+  }
+  function mastBottomY(){
+    var bottom=0;
+    try{
+      var c=map.getContainer(), mast=document.getElementById("mast");
+      if(mast) bottom=Math.max(0, Math.round(mast.getBoundingClientRect().bottom-c.getBoundingClientRect().top));
+    }catch(e){}
+    return bottom;
+  }
+  function homeCamera(){
+    var c=map.getContainer(), mapW=c.clientWidth, mapH=c.clientHeight;
+    var left=HOME_LEFT, meTarget=maineTargetX();
+    var spanPx=Math.max(160, meTarget-left);
+    var MC=maplibregl.MercatorCoordinate;
+    var west=MC.fromLngLat({lng:WA_LNG,lat:0}).x, east=MC.fromLngLat({lng:ME_LNG,lat:0}).x;
+    var zoom=Math.log2(spanPx/((east-west)*512));
+    var minZ=(map.getMinZoom&&map.getMinZoom())||1.8;
+    zoom=Math.max(minZ, Math.min(zoom, 6.5));
+    var world=512*Math.pow(2,zoom);
+    var centerX=west+(mapW/2-left)/world;
+    var yN=MC.fromLngLat({lng:-96,lat:NORTH_LAT}).y, yS=MC.fromLngLat({lng:-96,lat:SOUTH_LAT}).y;
+    var midY=(mastBottomY()+mapH)/2;
+    var centerY=(yN+yS)/2+(mapH/2-midY)/world;
+    var ll=new MC(centerX, centerY, 0).toLngLat();
+    return {center:[ll.lng, ll.lat], zoom:zoom};
+  }
+  function snapHomeWidth(){
+    try{
+      var left=HOME_LEFT, meTarget=maineTargetX();
+      var pW=map.project({lng:WA_LNG,lat:49.0}), pE=map.project({lng:ME_LNG,lat:47.46});
+      var span=pE.x-pW.x, want=meTarget-left;
+      if(span>20 && Math.abs(Math.log2(want/span))>0.01){
+        map.setZoom(map.getZoom()+Math.log2(want/span));
+      }
+      pW=map.project({lng:WA_LNG,lat:49.0});
+      if(Math.abs(pW.x-left)>0.75) map.panBy([pW.x-left, 0], {duration:0});
+      var n=map.project({lng:-100,lat:NORTH_LAT}), s=map.project({lng:-100,lat:SOUTH_LAT});
+      var mid=(n.y+s.y)/2, target=(mastBottomY()+map.getContainer().clientHeight)/2;
+      if(Math.abs(mid-target)>0.75) map.panBy([0, mid-target], {duration:0});
     }catch(e){}
   }
   function fit(opts){
     opts=opts||{};
     var d=(opts&&opts.duration)||0;
-    fitSafe(HOME,{padding:introPad(),duration:d,maxZoom:6});
-    if(d){ map.once("moveend", function(){ hugWest(); }); }
-    else { requestAnimationFrame(function(){ hugWest(); }); }
+    if(MOB()){ fitSafe(HOME,{padding:introPad(),duration:d,maxZoom:6}); return; }
+    var cam=homeCamera();
+    try{
+      if(d){
+        map.easeTo({center:cam.center,zoom:cam.zoom,duration:d});
+        map.once("moveend", function(){ snapHomeWidth(); });
+      } else {
+        map.jumpTo({center:cam.center,zoom:cam.zoom});
+        snapHomeWidth();
+      }
+    }catch(e){}
   }
   var _fitResize;
   window.addEventListener("resize", function(){
@@ -1348,6 +1395,9 @@ window.addEventListener("DOMContentLoaded",function(){
       selectDivision(p,f.geometry);
     });
     fit(); applyFilter(); updateFocusPaint();
+    map.once("idle", function(){
+      if(typeof viewMode!=="undefined" && viewMode==="national" && !document.body.classList.contains("panel-open")) fit({duration:0});
+    });
     if(pendingRegion) openByCode(pendingRegion);
     else if(pendingState && STATE_INDEX[pendingState]) selectState(pendingState);
     else if(pendingZip) runZipDeepLink(pendingZip);
