@@ -1453,6 +1453,7 @@ window.addEventListener("DOMContentLoaded",function(){
   }
   function slugFile(s){ return String(s||"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
   function downloadCsvBlob(filename, body){
+    try{ if(window.goatcounter&&goatcounter.count) goatcounter.count({path:"download:"+filename, title:filename, event:true}); }catch(e){}
     var blob=new Blob([body],{type:"text/csv;charset=utf-8"});
     var a=document.createElement("a");
     a.href=URL.createObjectURL(blob);

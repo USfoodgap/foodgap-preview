@@ -11,6 +11,21 @@
 
 
 
+
+## Clean live repo under USfoodgap, plus preview FAQ/analytics (2026-12-03, ~9:20 PM America/Chicago)
+
+The old live history was not clean: three commits were authored as `chrishouseholderuser <chrishouseholder2028@gmail.com>`, and the original LICENSE line was `Copyright (c) 2026 chrishouseholderuser`. A transfer would have kept that history public, so a fresh public repo was created instead.
+
+New live repo: https://github.com/USfoodgap/foodgapusa — single commit `97ac971` (`97ac97145f005db2bbca09b27782dae9c39c52fc`), author `The Food Gap <foodgap-feedback@agentmail.to>`, MIT license “Copyright (c) 2026 The Food Gap contributors”, GSC verification file intact, CNAME `www.foodgapusa.com` intact, no Householder strings in the tree. GitHub Pages and the custom domain (including the existing approved certificate for www and apex, expiring 2027-02-20) were moved here. HTTPS is enforced.
+
+The previous repo `chrishouseholderuser/foodgapusa` had Pages disabled and was made **private**; it was not deleted.
+
+Live checks after the move: `https://www.foodgapusa.com/` 200; `https://www.foodgapusa.com/googleca615d53f682e1ff.html` 200 with the exact 53-byte token; `https://www.foodgapusa.com/sitemap.xml` 200 with 2,147 URLs; `https://foodgapusa.com/` 301 to www.
+
+DNS note (not changed here; GoDaddy, ns53/ns54.domaincontrol.com): `www.foodgapusa.com` still CNAMEs to `chrishouseholderuser.github.io`, which currently still routes correctly by Host header. That CNAME itself still contains the surname. It should be updated to `usfoodgap.github.io` at GoDaddy when convenient. Apex already uses the generic GitHub Pages A records.
+
+Preview-only (not pushed to live): FAQ now leads with the open-source / MIT / fork invitation and links to https://github.com/USfoodgap/foodgapusa; GoatCounter snippet is on every page behind the placeholder `GOATCOUNTER_CODE`, with outbound-link and download events (CSV `<a download>`, map CSV blob buttons, and auto-tagging for .csv/.json/.zip/.geojson/.xlsx/.pdf). Privacy and the “Does this site track me?” FAQ were updated. There is no site-wide zip to count yet — the bulk file is the county CSV. A real GoatCounter site code is required before this goes live.
+
 ## Google Search Console verification file (2026-12-03, evening America/Chicago)
 
 Published `googleca615d53f682e1ff.html` at the live site root so the URL-prefix property `https://www.foodgapusa.com/` can be verified for the Google account brianhouseholder1@gmail.com. Contents are the exact one-line token Google issued (`google-site-verification: googleca615d53f682e1ff.html`, 53 bytes, no trailing newline). The generator copies this file to the site root on every build and does not add it to the sitemap or wrap it in the page template. Live commit: `4691b52` (`4691b52d03022538c6662fb2e829f91fa0cd4905`), parent `058acb4`. Sitemap to submit after Verify: `https://www.foodgapusa.com/sitemap.xml`.

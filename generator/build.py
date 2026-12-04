@@ -26,6 +26,8 @@ LIVE_MAP = BASE + "/"
 BRAND = "The Food Gap"
 FOUNDER = "Chris H"
 CONTACT = "foodgap-feedback@agentmail.to"
+REPO_URL = "https://github.com/USfoodgap/foodgapusa"
+GOATCOUNTER_CODE = os.environ.get("FG_GOATCOUNTER_CODE", "GOATCOUNTER_CODE").strip() or "GOATCOUNTER_CODE"
 
 esc = lambda s: html.escape(str(s), quote=True)
 def slug(x): return re.sub(r"[^a-z0-9]+", "-", x.lower().replace("&", "and").replace("'", "")).strip("-")
@@ -116,6 +118,16 @@ N_COUNTIES = len(counties); N_STATES = len(STATES)
 # ---------- templates ----------
 CSS = open(os.path.join(ROOT, "generator", "style.css")).read()
 
+
+def analytics_tags():
+    """Cookie-free GoatCounter snippet plus outbound and download click events."""
+    endpoint = "https://%s.goatcounter.com/count" % html.escape(GOATCOUNTER_CODE, quote=True)
+    js = open(os.path.join(os.path.dirname(__file__), "analytics.js")).read()
+    return (
+        '<script data-goatcounter="%s" async src="https://gc.zgo.at/count.js"></script>\n'
+        '<script>%s</script>\n' % (endpoint, js)
+    )
+
 def jsonld(obj): return '<script type="application/ld+json">%s</script>' % json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 def breadcrumb_ld(items):
@@ -159,7 +171,7 @@ def page(path, title, desc, body, ld=None, og_type="website", crumbs=None, extra
 <link rel="apple-touch-icon" href="{BASE}/apple-touch-icon.png">
 <style>{CSS}</style>
 {extra_head}{lds}
-</head>
+{analytics_tags()}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {banner}
@@ -305,7 +317,7 @@ def build_home():
   .fg-foot{border-top:1px solid var(--line);margin-top:30px;padding-top:14px;font-size:14px;color:var(--muted)}
   @media (max-width:700px){.fg-two{grid-template-columns:1fr}.fg-feature{grid-template-columns:1fr}}
 """ % bnr
-    sub("</style>\n</head>", extra_css + "</style>\n" + "".join(jsonld(x) for x in ld) + "\n</head>")
+    sub("</style>\n</head>", extra_css + "</style>\n" + "".join(jsonld(x) for x in ld) + "\n" + analytics_tags() + "</head>")
     banner = "" if PROD else '<div class="fg-banner" role="note">Preview for review only. Not public, not indexed. Live site: <a href="https://www.foodgapusa.com/">foodgapusa.com</a></div>\n'
     sub("<body>\n", "<body>\n" + banner + '<div class="fg-app" id="fg-app">\n')
     sub("The briefing, privacy, licence, and launch documents remain available in this release package.",
@@ -640,16 +652,18 @@ def build_faq():
         "top_state_counties": "Texas has the most, with %d counties containing food-desert tracts, followed by %s (%d) and %s (%d)" % (st_c[0]["county_count"], st_c[1]["name"], st_c[1]["county_count"], st_c[2]["name"], st_c[2]["county_count"]) if st_c[0]["abbr"] == "TX" else "%s has the most" % st_c[0]["name"],
         "top_state_people": ", ".join("%s (%s)" % (s["name"], fmt(s["people_affected"])) for s in st_p),
         "top_counties": ", ".join("%s, %s (%d/100)" % (c["name"], c["state"], c["rate"]) for c in by_rate[:5]),
+        "repo_url": REPO_URL,
     }
     qa = [(i, q, a.format(**vals)) for i, q, a in C.FAQ]
     links = {"most-counties": '<p><a href="%s/states/">All states</a></p>' % BASE, "dallas-gap": '<p><a href="%s/stories/75210/">Read the 75210 story</a></p>' % BASE,
-             "highest-severity": '<p><a href="%s/states/">Browse by state</a></p>' % BASE}
+             "highest-severity": '<p><a href="%s/states/">Browse by state</a></p>' % BASE,
+             "open-source": '<p><a href="%s">View the code on GitHub</a></p>' % REPO_URL}
     items = "".join('<section class="qa" id="%s"><h2>%s</h2><p>%s</p>%s</section>' % (i, esc(q), a, links.get(i, "")) for i, q, a in qa)
     ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for _, q, a in qa]}]
     page("faq/", "Food Desert FAQ: Definitions, Data and Dallas · The Food Gap",
          "Direct answers: what a food desert is, how many Americans live in one, food desert vs. food insecurity, how the severity score works, and the Dallas life-expectancy gap.",
-         '<h1>Frequently asked questions</h1><p class="lede">Short, sourced answers about food deserts and this data.</p>%s<p class="small">Definitions and national figures: USDA ERS Food Access Research Atlas, as summarized in %s. Food swamp study: Cooksey-Stowers, Schwartz and Brownell (2017).</p>' % (items, C.REPORT),
+         '<h1>Frequently asked questions</h1><p class="lede">The project is open source. Short, sourced answers about food deserts and this data follow.</p>%s<p class="small">Definitions and national figures: USDA ERS Food Access Research Atlas, as summarized in %s. Food swamp study: Cooksey-Stowers, Schwartz and Brownell (2017).</p>' % (items, C.REPORT),
          ld=ld, crumbs=[("Home", BASE + "/"), ("FAQ", BASE + "/faq/")])
 
 def build_data():
@@ -666,7 +680,7 @@ def build_data():
     open(os.path.join(OUT, "data", "the-food-gap-counties.csv"), "w").write(buf.getvalue())
     body = f"""<h1>Data and methodology</h1>
 <p class="lede">How The Food Gap measures food-desert severity, where every number comes from, and what it cannot tell you.</p>
-<p><a class="btn" href="{BASE}/data/the-food-gap-counties.csv" download>Download the county table (CSV, {N_COUNTIES:,} rows)</a></p>
+<p><a class="btn" href="{BASE}/data/the-food-gap-counties.csv" download data-goatcounter-click="download:the-food-gap-counties.csv">Download the county table (CSV, {N_COUNTIES:,} rows)</a></p>
 <h2>What is covered</h2>
 <p>{N_COUNTIES:,} counties in 50 states and DC where the USDA Food Access Research Atlas flags at least one low-income, low-access (“food desert”) census tract: {TRACTS:,} tracts in all. Counties with no flagged tracts are not included.</p>
 <h2>Sources</h2>
@@ -729,7 +743,9 @@ def build_privacy():
 <p class="small">Last updated {datetime.date.fromisoformat(TODAY).strftime('%B %-d, %Y')}.</p>
 <p>The Food Gap is a static website. This page describes what it actually does.</p>
 <h2>What the site does not do</h2>
-<ul><li>No accounts or sign-in.</li><li>No cookies.</li><li>No analytics, tracking pixels, advertising or third-party scripts.</li><li>No forms that submit to a server. The site has no backend.</li><li>The current site does not write to local storage or other browser storage. Display preferences are not saved in the browser. If that changes, this page will be updated before the change goes live.</li></ul>
+<ul><li>No accounts or sign-in.</li><li>No cookies.</li><li>No advertising, no tracking pixels, and no personal-data profiles.</li><li>No forms that submit to a server. The site has no backend of its own.</li><li>The current site does not write to local storage or other browser storage. Display preferences are not saved in the browser.</li></ul>
+<h2>Anonymous visit counts (GoatCounter)</h2>
+<p>The site uses <a href="https://www.goatcounter.com/">GoatCounter</a>, a cookie-free counter, to record anonymous page views, outbound-link clicks, and file downloads (including the county CSV and any other downloadable files). These counts are used only to understand which pages and files people use. GoatCounter does not collect personal information, does not set cookies, and is not used for advertising. See <a href="https://www.goatcounter.com/help/privacy">GoatCounter's privacy documentation</a>.</p>
 <h2>Hosting</h2>
 <p>The site is hosted on GitHub Pages. GitHub serves the pages and, per its documentation, logs visitor IP addresses for security purposes, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.</p>
 <h2>Map tiles (OpenFreeMap)</h2>
@@ -744,7 +760,7 @@ def build_privacy():
 <h2>Changes</h2>
 <p>If analytics, forms, mailing lists or other interactive services are ever added, this page will be updated before they go live.</p>
 """
-    page("privacy/", "Privacy · The Food Gap", "The Food Gap has no accounts, cookies, analytics or tracking.", body,
+    page("privacy/", "Privacy · The Food Gap", "The Food Gap has no accounts or cookies. It uses cookie-free, anonymous GoatCounter counts of page views, outbound clicks and downloads; no personal data and no ads.", body,
          crumbs=[("Home", BASE + "/"), ("Privacy", BASE + "/privacy/")])
 
 def build_404():
@@ -890,6 +906,7 @@ Every state and county page states its numbers in plain HTML. County URLs follow
     shutil.copyfile(gsc_src, os.path.join(OUT, gsc))
     readme_src = os.path.join(ROOT, "generator", "REPO-README-PROD.md" if PROD else "REPO-README.md")
     open(os.path.join(OUT, "README.md"), "w").write(open(readme_src).read())
+    shutil.copyfile(os.path.join(ROOT, "generator", "LICENSE"), os.path.join(OUT, "LICENSE"))
 
 if __name__ == "__main__":
     if os.path.isdir(OUT):

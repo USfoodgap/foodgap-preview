@@ -187,6 +187,8 @@ STORIES = [
 ]
 
 FAQ = [
+ ("open-source", "Can I fork this project and reuse the code?",
+  "Yes. The code and compiled data are on GitHub under the MIT license. Anyone is welcome to fork the repository, reuse the work, and build on it, with credit, for everyone's benefit. The repository is at <a href=\"{repo_url}\">{repo_url}</a>. The federal source data (USDA, Census, CDC, BLS) is public domain; the compiled county CSV is offered under CC0, with credit requested for the agencies and the project. This is an independent project, not an official government product."),
  ("what-is-a-food-desert", "What is a food desert?",
   "A food desert is a low-income area where residents have limited physical access to affordable, nutritious food, usually because full-service grocery stores are far away. The USDA's Food Access Research Atlas flags census tracts that are both low-income (a poverty rate of 20% or more, or median family income at or below 80% of the area's) and low-access (a significant number of residents living more than a set distance from a supermarket)."),
  ("how-many-americans", "How many Americans live in food deserts?",
@@ -212,5 +214,5 @@ FAQ = [
  ("use-the-data", "Can I use or download the data?",
   "Yes. The full county table is available as a CSV on the <a href=\"{base}/data/\">Data and methodology</a> page. The underlying sources are U.S. federal public-domain data; please credit the original agencies and The Food Gap."),
  ("privacy", "Does this site track me?",
-  "No. There are no accounts, cookies, analytics, ads or third-party scripts. See the <a href=\"{base}/privacy/\">privacy page</a>."),
+  "The site has no accounts, cookies, ads, or personal-data tracking. It uses GoatCounter, a cookie-free counter, for anonymous page-view counts plus counts of outbound-link clicks and file downloads (such as the county CSV). GoatCounter does not collect personal information and is not used for advertising. See the <a href=\"{base}/privacy/\">privacy page</a>."),
 ]
