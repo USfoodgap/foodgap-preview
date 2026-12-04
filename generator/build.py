@@ -12,6 +12,7 @@ import content as C
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROD = "--production" in sys.argv
+INCLUDE_DRAFTS = not PROD  # draft stories stay off the live site until Brian approves
 OUT = os.path.join(ROOT, "site")
 if PROD:
     ORIGIN, BASE, ROBOTS = "https://www.foodgapusa.com", "", "index,follow"
@@ -20,7 +21,7 @@ else:
     BASE = os.environ.get("FG_BASE", "/foodgap-preview")
     ROBOTS = "noindex,nofollow"
 SITE = ORIGIN + BASE
-TODAY = "2026-11-29"
+TODAY = datetime.date.today().isoformat()  # box clock is America/Chicago
 LIVE_MAP = BASE + "/"
 BRAND = "The Food Gap"
 FOUNDER = "Chris H"
@@ -234,8 +235,8 @@ def build_home():
         t = t.replace(old, new)
     # --- head ---
     i0 = t.index("<title>"); i1 = t.index("\n", t.index('<meta name="twitter:image"'))
-    title = "The Food Gap: Interactive Food Desert Map of the U.S. by County"
-    desc = "Interactive map of %s U.S. counties with food deserts, shaded by severity, with a full page for every state and county. USDA, CDC, Census and BLS data." % fmt(N_COUNTIES)
+    title = "Food deserts in the United States · The Food Gap"
+    desc = "A county map of food-desert severity for %s U.S. counties, with a full page for every state and county. About %s people with low food access, from the USDA Food Access Research Atlas (2019) and related public data." % (fmt(N_COUNTIES), fmt(TOTAL_PEOPLE))
     head = f'''<title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}" />
 <meta name="robots" content="{ROBOTS}" />
@@ -255,7 +256,14 @@ def build_home():
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + "/",
            "description": "Interactive food-desert severity map and data for %d U.S. counties, built on USDA Food Access Research Atlas and related public data." % N_COUNTIES},
           {"@context": "https://schema.org", "@type": "Organization", "name": BRAND, "url": SITE + "/", "logo": SITE + "/apple-touch-icon.png",
-           "founder": {"@type": "Person", "name": FOUNDER}, "email": CONTACT}]
+           "founder": {"@type": "Person", "name": FOUNDER}, "email": CONTACT},
+          {"@context": "https://schema.org", "@type": "Dataset", "name": "The Food Gap: food-desert indicators for %d U.S. counties" % N_COUNTIES,
+           "description": "County-level food-desert severity index, tract counts and people with low food access for U.S. counties that contain USDA low-income, low-access census tracts.",
+           "url": SITE + "/", "isAccessibleForFree": True, "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+           "creator": {"@type": "Organization", "name": BRAND, "url": SITE + "/"}, "temporalCoverage": "2019/2024",
+           "spatialCoverage": {"@type": "Place", "name": "United States"},
+           "isBasedOn": "https://www.ers.usda.gov/data-products/food-access-research-atlas/",
+           "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/the-food-gap-counties.csv"}]}]
     sub("html,body{margin:0;height:100%;overflow:hidden;", "html,body{margin:0;")
     bnr = "0px" if PROD else "30px"
     extra_css = """
@@ -379,8 +387,8 @@ def build_states_index():
 <section><h2>Most people with low food access</h2>{county_table(by_people[:10], True, "Top 10 counties by people with low food access")}</section>
 <section><h2>Highest severity scores</h2>{county_table(by_rate[:10], True, "Top 10 counties by severity index")}</section>
 </div>"""
-    page("states/", "Food Deserts by State: All 50 States and DC · The Food Gap",
-         "Food-desert severity, counties, tracts and people with low food access for all 50 states and DC, from USDA Food Access Research Atlas data.",
+    page("states/", "Food deserts by state · The Food Gap",
+         "Food-desert severity, counties, tracts and people with low food access for all 50 states and DC, from the USDA Food Access Research Atlas (2019).",
          body, crumbs=[("Home", BASE + "/"), ("States", BASE + "/states/")])
 
 def state_sentence(S):
@@ -394,6 +402,74 @@ def state_sentence(S):
     return s
 
 def ordinal(n): return "%d%s" % (n, "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th"))
+
+def faq_html(qa, heading="Frequently asked questions"):
+    items = "".join('<section class="qa"><h3>%s</h3><p>%s</p></section>' % (esc(q), esc(a)) for q, a in qa)
+    return '<div class="page-faq"><h2>%s</h2>%s</div>' % (esc(heading), items)
+
+def faq_ld(qa):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+
+def county_faqs(c, S):
+    qa = [(
+        "How many food deserts are in %s, %s?" % (c["name"], c["state"]),
+        "%s, %s has %s food-desert census %s in the USDA Food Access Research Atlas (2019), with about %s people with low food access."
+        % (c["name"], c["state"], fmt(c["num_deserts"]), "tract" if c["num_deserts"] == 1 else "tracts", fmt(c["people_affected"])),
+    )]
+    if c["rate"] is not None:
+        qa.append((
+            "What is the food-desert severity score for %s, %s?" % (c["name"], c["state"]),
+            "The custom severity index is %d out of 100 (%s). That ranks %s of %s affected counties in %s and %s of %s nationally. The average among U.S. counties with food-desert tracts is %d/100. This is a custom index from USDA Atlas tract indicators, not a published USDA county rate."
+            % (c["rate"], TIER_LABEL[c["tier"]], ordinal(c["state_rank"]), fmt(S["county_count"]), S["name"],
+               ordinal(c["rank_rate"]), fmt(N_COUNTIES), NAT_SEV),
+        ))
+    bits = []
+    if c["poverty_rate"] is not None:
+        bits.append("the poverty rate is %s (U.S. %s)" % (pct(c["poverty_rate"]), pct(USX["poverty"])))
+    if c["median_income"] is not None:
+        bits.append("median family income is %s (U.S. %s)" % (money(c["median_income"]), money(MEDINC)))
+    if c["no_vehicle_share"] is not None:
+        bits.append("the share of households with no vehicle is %s (U.S. %s)" % (pct(c["no_vehicle_share"]), pct(USX["no_vehicle"])))
+    if bits:
+        qa.append((
+            "How does %s compare with the United States on income, poverty and vehicle access?" % c["name"],
+            "In %s, %s." % (c["name"], "; ".join(bits)),
+        ))
+    year = c["pop_year"] or "year varies"
+    qa.append((
+        "Where does the data for %s come from?" % c["name"],
+        "Food-desert tracts and the severity index come from the USDA ERS Food Access Research Atlas (2019). Population is a U.S. Census Bureau estimate (%s). Grocery store counts come from the USDA Food Environment Atlas. Life expectancy, where available, is from CDC USALEEP. Weekly grocery spend is a modeled estimate from the BLS Consumer Expenditure Survey (2024). See the data and methodology page for sources and limitations." % year,
+    ))
+    return qa
+
+def state_faqs(S):
+    top = S["counties"][0]
+    most = max(S["counties"], key=lambda c: c["people_affected"] or 0)
+    qa = [(
+        "How many counties in %s have food deserts?" % S["name"],
+        "%s has %s %s with food-desert census tracts in the USDA Food Access Research Atlas (2019), containing %s low-income, low-access tracts and about %s people with low food access."
+        % (S["name"], fmt(S["county_count"]), "county" if S["county_count"] == 1 else "counties",
+           fmt(S["num_deserts"]), fmt(S["people_affected"])),
+    )]
+    if S["county_count"] > 1 and top["rate"] is not None:
+        qa.append((
+            "Which %s county has the highest food-desert severity?" % S["name"],
+            "%s has the highest custom severity index in %s, at %d out of 100 (%s). The most people with low food access live in %s (%s people)."
+            % (top["name"], S["name"], top["rate"], TIER_LABEL[top["tier"]], most["name"], fmt(most["people_affected"])),
+        ))
+    qa.append((
+        "How does %s rank nationally for food deserts?" % S["name"],
+        "%s ranks %s of %s states and DC for people with low food access and %s for the number of counties with food-desert tracts. The population-weighted average severity of its affected counties is %s/100 (%s); the U.S. average among affected counties is %d/100."
+        % (S["name"], ordinal(S["rank_people"]), N_STATES, ordinal(S["rank_counties"]),
+           S["rate"], TIER_LABEL[S["tier"]], NAT_SEV),
+    ))
+    qa.append((
+        "Where does the %s food-desert data come from?" % S["name"],
+        "County tract counts and the custom severity index come from the USDA ERS Food Access Research Atlas (2019). State averages are weighted by county population. Grocery, income and spend figures are rolled up from the county sources listed on the data and methodology page. This is not an official USDA state ranking.",
+    ))
+    return qa
+
 
 def build_state(S):
     tiers = "".join('<li>%s <b>%d</b></li>' % (tier_badge(t), S["tiers"][t]) for t in TIER_ORDER)
@@ -416,17 +492,20 @@ def build_state(S):
 {tx}
 <h2>All {S['county_count']:,} counties, ranked by severity</h2>
 {county_table(S['counties'], False, "Counties in %s with food-desert tracts" % S['name'])}
+{faq_html(state_faqs(S))}
 <p class="small">Severity is a custom 0–100 index from USDA Food Access Research Atlas (2019) tract indicators, not a published USDA county rate. State average is weighted by county population. <a href="{BASE}/data/">Methodology</a> · <a href="{LIVE_MAP}?state={esc(S['name'])}">See {esc(S['name'])} on the interactive map</a></p>
 """
+    qa = state_faqs(S)
     ld = [{"@context": "https://schema.org", "@type": "Dataset", "name": "Food deserts in %s by county" % S["name"],
            "description": state_sentence(S), "url": SITE + "/states/%s/" % S["slug"], "isAccessibleForFree": True,
            "creator": {"@type": "Organization", "name": BRAND}, "temporalCoverage": "2019/2024",
-           "spatialCoverage": {"@type": "Place", "name": "%s, United States" % S["name"]},
+           "spatialCoverage": {"@type": "AdministrativeArea", "name": "%s, United States" % S["name"]},
            "variableMeasured": ["Food-desert severity index (0-100)", "Food-desert census tracts", "People with low food access"],
            "isBasedOn": "https://www.ers.usda.gov/data-products/food-access-research-atlas/",
-           "license": "https://creativecommons.org/publicdomain/zero/1.0/"}]
-    page("states/%s/" % S["slug"], "Food Deserts in %s: %d Counties Ranked (USDA data) · The Food Gap" % (S["name"], S["county_count"]),
-         "%s has %s counties with food-desert tracts and about %s people with low food access. See every county ranked by severity." % (S["name"], fmt(S["county_count"]), fmt(S["people_affected"])),
+           "license": "https://creativecommons.org/publicdomain/zero/1.0/"},
+          faq_ld(qa)]
+    page("states/%s/" % S["slug"], "Food deserts in %s · The Food Gap" % S["name"],
+         "%s has %s counties with food-desert tracts and about %s people with low food access. Every county is ranked by a custom severity index from the USDA Food Access Research Atlas (2019)." % (S["name"], fmt(S["county_count"]), fmt(S["people_affected"])),
          body, ld=ld, crumbs=[("Home", BASE + "/"), ("States", BASE + "/states/"), (S["name"], S["url"])])
 
 def county_sentence(c, S):
@@ -487,8 +566,10 @@ def build_county(c):
 <h2>Similar severity in {esc(S['name'])}</h2>
 <ul class="links">{sh}</ul>
 <p><a href="{S['url']}">All {S['county_count']} {esc(S['name'])} counties</a> · <a href="{LIVE_MAP}?region={c['code']}">See {esc(c['name'])} on the interactive map</a></p>
+{faq_html(county_faqs(c, S))}
 <p class="small">FIPS {c['code']}. Sources: USDA ERS Food Access Research Atlas (2019) for tracts and severity; Census population estimates; USDA Food Environment Atlas (stores); CDC USALEEP (life expectancy); BLS Consumer Expenditure Survey 2024 (modeled grocery spend). Severity is a custom index, not a published USDA county rate. <a href="{BASE}/data/">Methodology</a></p>
 """
+    qa = county_faqs(c, S)
     ld = [{"@context": "https://schema.org", "@type": "Dataset", "name": "Food-desert indicators for %s, %s" % (c["name"], S["name"]),
            "description": county_sentence(c, S), "url": SITE + "/" + c["path"], "isAccessibleForFree": True,
            "creator": {"@type": "Organization", "name": BRAND}, "temporalCoverage": "2019/2024",
@@ -500,8 +581,9 @@ def build_county(c):
                                 {"@type": "PropertyValue", "name": "People with low food access", "value": c["people_affected"]}],
            "isBasedOn": "https://www.ers.usda.gov/data-products/food-access-research-atlas/",
            "license": "https://creativecommons.org/publicdomain/zero/1.0/"}]
-    page(c["path"], "Food Deserts in %s, %s: Severity %d/100 · The Food Gap" % (c["name"], c["state"], c["rate"]),
-         "%s, %s: %s food-desert tracts, about %s people with low food access, severity %d/100 (%s). USDA Atlas, Census, CDC and BLS data." % (c["name"], c["state"], fmt(c["num_deserts"]), fmt(c["people_affected"]), c["rate"], TIER_LABEL[c["tier"]]),
+    ld.append(faq_ld(qa))
+    page(c["path"], "Food deserts in %s, %s · The Food Gap" % (c["name"], c["state"]),
+         "%s, %s has %s food-desert tracts and about %s people with low food access. Custom severity %d/100 (%s), from the USDA Food Access Research Atlas (2019)." % (c["name"], c["state"], fmt(c["num_deserts"]), fmt(c["people_affected"]), c["rate"] if c["rate"] is not None else 0, TIER_LABEL[c["tier"]]),
          body, ld=ld, crumbs=[("Home", BASE + "/"), ("States", BASE + "/states/"), (S["name"], S["url"]), (c["name"], c["url"])])
 
 def le_chart():
@@ -647,7 +729,7 @@ def build_privacy():
 <p class="small">Last updated {datetime.date.fromisoformat(TODAY).strftime('%B %-d, %Y')}.</p>
 <p>The Food Gap is a static website. This page describes what it actually does.</p>
 <h2>What the site does not do</h2>
-<ul><li>No accounts or sign-in.</li><li>No cookies, local storage or other browser storage.</li><li>No analytics, tracking pixels, advertising or third-party scripts.</li><li>No forms that submit to a server. The site has no backend.</li></ul>
+<ul><li>No accounts or sign-in.</li><li>No cookies.</li><li>No analytics, tracking pixels, advertising or third-party scripts.</li><li>No forms that submit to a server. The site has no backend.</li><li>The current site does not write to local storage or other browser storage. Display preferences are not saved in the browser. If that changes, this page will be updated before the change goes live.</li></ul>
 <h2>Hosting</h2>
 <p>The site is hosted on GitHub Pages. GitHub serves the pages and, per its documentation, logs visitor IP addresses for security purposes, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.</p>
 <h2>Map tiles (OpenFreeMap)</h2>
@@ -670,13 +752,87 @@ def build_404():
          '<h1>Page not found</h1><p>Try the <a href="%s/states/">list of states</a> or the <a href="%s/">home page</a>.</p>' % (BASE, BASE))
     PAGES.remove("404.html")
 
+
+DRAFT_WIDEST_SLUG = "the-10-counties-where-the-food-gap-is-widest"
+
+def build_draft_widest_story():
+    """Draft monthly data story. Built on preview only; not added to production."""
+    top_sev = by_rate[:10]
+    # Note ties at the cutoff without inventing a different 10th county.
+    cutoff = top_sev[-1]["rate"]
+    tied = [c for c in by_rate if c["rate"] == cutoff]
+    top_people = by_people[:10]
+
+    def row(c, i):
+        return '<tr><td>%d</td><th scope="row"><a href="%s">%s, %s</a></th><td>%s</td><td class="n">%s</td><td class="n">%s</td><td class="n">%s</td></tr>' % (
+            i, c["url"], esc(c["name"]), c["state"], tier_badge(c["tier"], c["rate"]),
+            fmt(c["num_deserts"]), fmt(c["people_affected"]), fmt(c["population"]) if c["population"] else "n/a")
+
+    sev_rows = "".join(row(c, i) for i, c in enumerate(top_sev, 1))
+    ppl_rows = "".join(row(c, i) for i, c in enumerate(top_people, 1))
+    one_or_two = sum(1 for c in top_sev if (c["num_deserts"] or 0) <= 2)
+    tie_note = ""
+    if len(tied) > 1:
+        names = ", ".join("%s, %s" % (c["name"], c["state"]) for c in tied)
+        tie_note = (
+            " Three counties share a severity score of %d: %s. This list uses a consistent tie-break — more people with low food access, then county name — so the tenth row is %s, %s. The other tied county is listed in the note, not dropped as if it scored lower."
+            % (cutoff, names, top_sev[-1]["name"], top_sev[-1]["state"])
+        )
+    lead = (
+        "Among the %s U.S. counties that contain USDA food-desert tracts, the highest custom severity scores in The Food Gap data are in %s, %s (%d/100) through %s, %s (%d/100)."
+        % (fmt(N_COUNTIES), top_sev[0]["name"], top_sev[0]["state"], top_sev[0]["rate"],
+           top_sev[-1]["name"], top_sev[-1]["state"], top_sev[-1]["rate"])
+    )
+    body = f"""<p class="note">Draft for review. This page is on the preview site only and is not published on the live site.</p>
+<article class="story">
+<p class="kicker">Monthly data story · December 2026</p>
+<h1>The 10 counties where the food gap is widest</h1>
+<p class="byline">By {FOUNDER}. Numbers are from The Food Gap county file, built on the USDA Food Access Research Atlas (2019) and the sources on the <a href="{BASE}/data/">data and methodology</a> page. Last compiled {datetime.date.fromisoformat(TODAY).strftime('%B %-d, %Y')}.</p>
+<p class="lede">{esc(lead)}</p>
+<p>“Widest” here means the <b>custom 0–100 severity index</b>, which summarizes USDA low-income, low-access tract indicators in each county. It is not a published USDA county rate, and it is not the same as the number of people with low food access.</p>
+<p>{one_or_two} of these 10 counties have only one or two food-desert tracts. A high score can reflect a single severely underserved tract rather than a large population. That is a feature of the index, not a ranking of the biggest cities.{esc(tie_note)}</p>
+<div class="tblwrap"><table class="data">
+<caption>Ten highest custom severity scores among counties with food-desert tracts</caption>
+<thead><tr><th scope="col">#</th><th scope="col">County</th><th scope="col">Severity</th><th scope="col" class="n">Food-desert tracts</th><th scope="col" class="n">People with low food access</th><th scope="col" class="n">County population</th></tr></thead>
+<tbody>{sev_rows}</tbody>
+</table></div>
+<h2>The same gap, measured by people</h2>
+<p>If “widest” is taken as the most people with low food access, the list looks different. These are the 10 counties with the largest counts in the same dataset. Several are large urban counties whose severity scores sit near the national average of {NAT_SEV}/100 among affected counties.</p>
+<div class="tblwrap"><table class="data">
+<caption>Ten counties with the most people with low food access</caption>
+<thead><tr><th scope="col">#</th><th scope="col">County</th><th scope="col">Severity</th><th scope="col" class="n">Food-desert tracts</th><th scope="col" class="n">People with low food access</th><th scope="col" class="n">County population</th></tr></thead>
+<tbody>{ppl_rows}</tbody>
+</table></div>
+<p>Population estimates and 2019 tract counts come from different years, so people with low food access and county population should be read as approximate and not as a precise share. Every figure is on the county’s own page, and the full file is in the <a href="{BASE}/data/the-food-gap-counties.csv">county CSV</a>.</p>
+<p><a href="{LIVE_MAP}">Open the interactive map</a> · <a href="{BASE}/states/">Browse by state</a></p>
+</article>
+"""
+    desc = (
+        "The 10 U.S. counties with the highest custom food-desert severity scores in The Food Gap data, plus the 10 counties with the most people with low food access. USDA Food Access Research Atlas (2019)."
+    )
+    page("stories/%s/" % DRAFT_WIDEST_SLUG,
+         "The 10 counties where the food gap is widest · The Food Gap",
+         desc, body, og_type="article",
+         crumbs=[("Home", BASE + "/"), ("Stories", BASE + "/stories/"),
+                 ("The 10 counties where the food gap is widest", BASE + "/stories/%s/" % DRAFT_WIDEST_SLUG)])
+
 def build_meta():
     # search index
     # sitemap
     urls = "".join("<url><loc>%s/%s</loc><lastmod>%s</lastmod></url>" % (SITE, p, TODAY) for p in PAGES)
     open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>\n' % urls)
     if PROD:
-        robots = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE
+        robots = (
+            "User-agent: *\nAllow: /\n\n"
+            "User-agent: GPTBot\nAllow: /\n\n"
+            "User-agent: OAI-SearchBot\nAllow: /\n\n"
+            "User-agent: ChatGPT-User\nAllow: /\n\n"
+            "User-agent: PerplexityBot\nAllow: /\n\n"
+            "User-agent: ClaudeBot\nAllow: /\n\n"
+            "User-agent: anthropic-ai\nAllow: /\n\n"
+            "User-agent: Google-Extended\nAllow: /\n\n"
+            "Sitemap: %s/sitemap.xml\n" % SITE
+        )
     else:
         robots = ("# PREVIEW BUILD. Do not index. At switchover, the production build replaces this file.\n"
                   "# Note: crawlers only read robots.txt at the host root; on a GitHub project page the\n"
@@ -706,11 +862,26 @@ Every state and county page states its numbers in plain HTML. County URLs follow
 {st}
 """
     open(os.path.join(OUT, "llms.txt"), "w").write(llms)
+    # Compact full index for AI crawlers: every state and county, with live numbers only.
+    full = [llms, "", "## All counties",
+            "Each line is: county, state abbreviation, custom severity /100, food-desert tract count, people with low food access, URL.", ""]
+    for c in sorted(counties, key=lambda x: (x["state"], x["name"])):
+        full.append("%s, %s | %s/100 | %s tracts | %s people | %s/%s" % (
+            c["name"], c["state"], c["rate"] if c["rate"] is not None else "n/a",
+            fmt(c["num_deserts"]), fmt(c["people_affected"]), SITE, c["path"].rstrip("/")))
+    open(os.path.join(OUT, "llms-full.txt"), "w").write("\n".join(full) + "\n")
+    # IndexNow key file must be reachable at https://<host>/<key>.txt
+    key_path = os.path.join(ROOT, "generator", "indexnow.key")
+    if os.path.isfile(key_path):
+        key = open(key_path).read().strip()
+        if key and all(ch in "0123456789abcdefABCDEF-" for ch in key) and 8 <= len(key) <= 128:
+            open(os.path.join(OUT, key + ".txt"), "w").write(key + "\n")
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
     shutil.copy(os.path.join(ROOT, "assets", "favicon.svg"), os.path.join(OUT, "favicon.svg"))
     shutil.copy(os.path.join(ROOT, "assets", "apple-touch-icon.png"), os.path.join(OUT, "apple-touch-icon.png"))
     shutil.copy(os.path.join(ROOT, "assets", "og-image.png"), os.path.join(OUT, "og-image.png"))
-    open(os.path.join(OUT, "README.md"), "w").write(open(os.path.join(ROOT, "generator", "REPO-README.md")).read())
+    readme_src = os.path.join(ROOT, "generator", "REPO-README-PROD.md" if PROD else "REPO-README.md")
+    open(os.path.join(OUT, "README.md"), "w").write(open(readme_src).read())
 
 if __name__ == "__main__":
     if os.path.isdir(OUT):
@@ -722,6 +893,9 @@ if __name__ == "__main__":
     build_home(); build_states_index()
     for S in STATES: build_state(S)
     for c in counties: build_county(c)
-    build_stories(); build_faq(); build_data(); build_about(); build_privacy(); build_404(); build_meta()
-    print("mode:", "production" if PROD else "preview", "| site:", SITE, "| pages:", len(PAGES),
+    build_stories(); build_faq(); build_data(); build_about(); build_privacy(); build_404()
+    if INCLUDE_DRAFTS:
+        build_draft_widest_story()
+    build_meta()
+    print("mode:", "production" if PROD else "preview", "| drafts:", INCLUDE_DRAFTS, "| site:", SITE, "| pages:", len(PAGES),
           "| states:", N_STATES, "| counties:", N_COUNTIES, "| stories:", len(C.STORIES))

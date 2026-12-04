@@ -57,3 +57,7 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}.legend{display:inli
 ol.sources{font-size:13.5px;color:#36424e;padding-left:20px}ol.sources li{margin:4px 0}
 .qa{border-top:1px solid var(--line)}.qa h2{font-size:19px;margin:18px 0 6px}
 footer.site{background:var(--dark);color:#9aa7b4;font-size:14px;padding:18px 0 26px}footer.site a{color:#c9d3dd}footer.site b{color:#e7edf3}.fl a{margin-right:2px}
+.page-faq{margin:36px 0 20px}
+.page-faq h2{margin-bottom:4px}
+.page-faq .qa h3{font-size:17px;margin:16px 0 6px}
+.page-faq .qa p{margin:0 0 8px}
