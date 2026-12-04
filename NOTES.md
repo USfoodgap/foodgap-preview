@@ -10,6 +10,11 @@
 
 
 
+
+## Google Search Console verification file (2026-12-03, evening America/Chicago)
+
+Published `googleca615d53f682e1ff.html` at the live site root so the URL-prefix property `https://www.foodgapusa.com/` can be verified for the Google account brianhouseholder1@gmail.com. Contents are the exact one-line token Google issued (`google-site-verification: googleca615d53f682e1ff.html`, 53 bytes, no trailing newline). The generator copies this file to the site root on every build and does not add it to the sitemap or wrap it in the page template. Live commit: `4691b52` (`4691b52d03022538c6662fb2e829f91fa0cd4905`), parent `058acb4`. Sitemap to submit after Verify: `https://www.foodgapusa.com/sitemap.xml`.
+
 ## Visibility launch (2026-12-03, ~7:46 PM America/Chicago)
 
 Brian approved initiating the visibility strategy (t60u).

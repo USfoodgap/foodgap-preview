@@ -880,6 +880,14 @@ Every state and county page states its numbers in plain HTML. County URLs follow
     shutil.copy(os.path.join(ROOT, "assets", "favicon.svg"), os.path.join(OUT, "favicon.svg"))
     shutil.copy(os.path.join(ROOT, "assets", "apple-touch-icon.png"), os.path.join(OUT, "apple-touch-icon.png"))
     shutil.copy(os.path.join(ROOT, "assets", "og-image.png"), os.path.join(OUT, "og-image.png"))
+    # Google Search Console HTML verification file. Must stay at the site root
+    # on every build, production or preview. Do not add it to the sitemap or
+    # wrap it in the page() template (no robots/noindex meta).
+    gsc = "googleca615d53f682e1ff.html"
+    gsc_src = os.path.join(ROOT, "generator", gsc)
+    if not os.path.isfile(gsc_src):
+        raise SystemExit("missing Search Console verification file: " + gsc_src)
+    shutil.copyfile(gsc_src, os.path.join(OUT, gsc))
     readme_src = os.path.join(ROOT, "generator", "REPO-README-PROD.md" if PROD else "REPO-README.md")
     open(os.path.join(OUT, "README.md"), "w").write(open(readme_src).read())
 
