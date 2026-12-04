@@ -80,10 +80,13 @@
     overflow-x:hidden;overflow-y:auto}
   .right-col > *{pointer-events:auto;flex:none}
   .header-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-start}
-  .header-actions .btn-ghost{min-height:32px;padding:4px 8px;font-size:12px}
+  .header-actions .btn-ghost{min-height:32px;padding:4px 8px;font-size:12px;
+    background:rgba(11,15,20,.62);border:1px solid rgba(231,237,243,.18);
+    backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
   .search{position:relative;z-index:8;top:auto;right:auto;width:auto;max-width:none}
-  .search input{width:100%;padding:11px 14px;border-radius:11px;border:1px solid var(--line);
-    min-height:44px;background:rgba(18,24,31,.92);color:var(--text);font-size:14px;backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+  .search input{width:100%;padding:11px 14px;border-radius:11px;border:1px solid rgba(231,237,243,.18);
+    min-height:44px;background:rgba(11,15,20,.62);color:var(--text);font-size:14px;
+    backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 8px 28px rgba(0,0,0,.35)}
   .search input::placeholder{color:var(--faint)}
   .results{margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden;
     box-shadow:var(--shadow);display:none;max-height:340px;overflow-y:auto}
@@ -109,7 +112,8 @@
   .cmp-geo-note.open{display:block}
   .cmp-list .geo-cmp-head{text-transform:none;letter-spacing:0;font-size:12px;color:var(--muted)}
   .filters{position:relative;z-index:5;top:auto;right:auto;width:auto;max-width:none;
-    background:rgba(18,24,31,.92);border:1px solid var(--line);border-radius:13px;padding:13px 14px;backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+    background:rgba(11,15,20,.62);border:1px solid rgba(231,237,243,.18);border-radius:13px;padding:13px 14px;
+    backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 8px 28px rgba(0,0,0,.35)}
   .filters h4{margin:0 0 9px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:700}
   .filters h4.mt{margin-top:14px}
   .chips{display:flex;flex-wrap:wrap;gap:7px}
@@ -316,26 +320,17 @@
   .p-foot{border-top:1px solid #bbb!important;font-size:9.5pt!important}
   }
 
-  /* About this map: collapsed-by-default accordion under the right-hand filters. */
-  .about-map{background:rgba(11,15,20,.72);border:1px solid rgba(231,237,243,.18);border-radius:13px;
-    backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
-    box-shadow:0 8px 28px rgba(0,0,0,.35);color:var(--text);overflow:hidden}
-  .about-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
-    min-height:40px;padding:8px 12px;background:transparent;border:0;color:var(--text);
-    font:700 13px/1.2 var(--sans);cursor:pointer;text-align:left}
-  .about-toggle:hover{background:rgba(255,255,255,.06)}
-  .about-toggle .caret{font-size:12px;color:var(--faint);transition:transform .15s;flex:none}
-  .about-map.open .about-toggle .caret{transform:rotate(90deg)}
-  .about-map .intro-body{display:none;padding:0 12px 12px;max-height:min(280px,40vh);overflow-y:auto}
-  .about-map.open .intro-body{display:block}
-  .about-map .tag{color:var(--accent);font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
-  .about-map h2{margin:0 0 6px;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
-  .about-map p{color:#cbd5df;font-size:12.5px;line-height:1.45;margin:0 0 6px}
-  .intro-src{font-size:12px;color:var(--faint);margin:4px 0 0}
-  .intro-src button{background:none;border:0;padding:0;color:var(--muted);font:inherit;font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
-  .intro-src a{color:var(--muted)}
-  .about-map .version{margin-top:8px;font-size:10.5px;color:var(--faint)}
-  .about-map .version-credit{color:var(--faint);font-weight:400}
+  /* Compact sources / version credit — sits under the right-hand filters, above zoom + Feedback. */
+  .map-credit{background:rgba(11,15,20,.62);border:1px solid rgba(231,237,243,.18);border-radius:11px;
+    padding:8px 12px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+    box-shadow:0 8px 28px rgba(0,0,0,.35);color:var(--muted);font-size:12px;line-height:1.4}
+  .map-credit p{margin:0}
+  .map-credit .credit-links{display:flex;flex-wrap:wrap;gap:0 .55em;align-items:baseline}
+  .map-credit button{background:none;border:0;padding:0;color:#e7edf3;font:inherit;font-weight:650;cursor:pointer;
+    text-decoration:underline;text-underline-offset:2px}
+  .map-credit button:hover{color:#fff}
+  .map-credit .version{margin-top:3px;font-size:11px;color:var(--faint)}
+  .map-credit .version-credit{color:var(--faint);font-weight:400}
   @media (min-width:721px){
     .legend{width:260px}
     .legend .note{display:none}
@@ -370,7 +365,7 @@
     .filters{display:none}
     .filters.open{display:block;position:fixed;z-index:11;top:auto;left:0;right:0;width:auto;max-width:none;
       bottom:calc(52px + env(safe-area-inset-bottom));max-height:62vh;overflow-y:auto;
-      border-radius:16px 16px 0 0;padding:14px 16px 18px}
+      border-radius:16px 16px 0 0;padding:14px 16px 18px;background:rgba(14,20,27,.97)}
     .filters .sheet-close{display:flex;position:absolute;top:10px;right:10px;width:38px;height:38px;align-items:center;justify-content:center;
       border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.06);color:var(--text);font-size:18px;cursor:pointer}
     .chip,.seg button,.region-row{min-height:44px}
@@ -382,9 +377,9 @@
     .maplibregl-ctrl-bottom-right{bottom:10px}
     .maplibregl-ctrl-bottom-left{bottom:10px}
     .maplibregl-ctrl-group{display:none}
-    .about-map{border-radius:11px}
-    .about-map .intro-body{max-height:min(240px,36vh)}
     body.panel-open .right-col{display:none}
+    .map-credit{padding:7px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .map-credit .version{margin-top:0;white-space:nowrap}
     .feedback-chip{bottom:calc(64px + env(safe-area-inset-bottom));right:12px}
     .basemap-notice{left:12px;right:12px;width:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
     .filter-toast{left:12px;right:12px;top:auto;width:auto;max-width:none;bottom:calc(118px + env(safe-area-inset-bottom))}
@@ -524,21 +519,10 @@
   <label class="th-row"><input type="checkbox" id="th-rate-on" /><span><span id="threshold-label">Severity ≥</span> <b id="th-rate-val">50</b></span></label>
   <input type="range" id="th-rate" min="0" max="100" step="5" value="50" disabled />
 </div>
-<aside class="about-map" id="intro" aria-label="About this map">
-  <button type="button" class="about-toggle" id="intro-toggle" aria-expanded="false" aria-controls="intro-body">
-    <span>About this map</span><span class="caret" aria-hidden="true">▸</span>
-  </button>
-  <div class="intro-body" id="intro-body" hidden>
-    <div class="tag">The Food Gap · United States</div>
-    <h2>Which communities face the greatest risk of food insecurity?</h2>
-    <div class="intro-copy">
-    <p>When a household's income falls too low, reliable access to enough healthy food is often the first thing to go.</p>
-    <p>This map shows <b>2,083 U.S. counties that contain food-desert tracts</b> — not every U.S. county — shaded by a <b>custom severity index</b> from USDA Food Access Research Atlas (2019) tract data. Severity is this Atlas-based index, not a published USDA LILA %.</p>
-    </div>
-    <p class="intro-src"><button type="button" id="intro-sources">Sources</button> · <a href="about/">About</a> · <a href="data/">Data</a></p>
-    <div class="version">Version <span id="app-version">—</span><span class="version-credit"> · Chris H</span></div>
-  </div>
-</aside>
+<div class="map-credit" id="map-credit">
+  <p class="credit-links"><button type="button" id="intro-sources">Sources</button> · <button type="button" id="credit-method">Methodology</button></p>
+  <p class="version">Version <span id="app-version">—</span><span class="version-credit"> · Chris H</span></p>
+</div>
 </div>
 <div class="filter-toast" id="filter-toast" role="status" aria-live="polite">
   <span id="filter-toast-text">0 regions match</span>
@@ -780,37 +764,13 @@ window.addEventListener("DOMContentLoaded",function(){
     var enter=document.getElementById("enter-btn"), methodClose=document.getElementById("method-close");
     if(enter) enter.onclick=function(){ modalEl.classList.remove("open"); };
     if(methodClose) methodClose.onclick=function(){ methodEl.classList.remove("open"); };
+    function openMethod(){ if(methodEl) methodEl.classList.add("open"); }
     var src=document.getElementById("intro-sources");
-    if(src) src.onclick=function(){ methodEl.classList.add("open"); };
-  }
-  function capAboutBody(){
-    var intro=document.getElementById("intro"), body=document.getElementById("intro-body");
-    var col=document.getElementById("right-col"), tog=document.getElementById("intro-toggle");
-    if(!intro||!body||!col) return;
-    if(!intro.classList.contains("open")){ body.style.maxHeight=""; return; }
-    var app=(document.getElementById("fg-app")||document.body).getBoundingClientRect();
-    var top=intro.getBoundingClientRect().top;
-    var togH=tog?tog.offsetHeight:40;
-    var room=Math.floor(app.bottom-top-togH-12);
-    body.style.maxHeight=Math.max(100, room)+"px";
-  }
-  function setAboutOpen(open, refit){
-    var intro=document.getElementById("intro"), tog=document.getElementById("intro-toggle"), body=document.getElementById("intro-body");
-    if(!intro) return;
-    intro.classList.toggle("open", !!open);
-    if(body){ if(open) body.removeAttribute("hidden"); else body.setAttribute("hidden",""); }
-    if(tog) tog.setAttribute("aria-expanded", open?"true":"false");
-    try{ localStorage.setItem("fg-about-open", open?"1":"0"); }catch(e){}
-    capAboutBody();
-    if(refit && typeof fit==="function") fit({duration:400});
+    if(src) src.onclick=openMethod;
+    var cm=document.getElementById("credit-method");
+    if(cm) cm.onclick=openMethod;
   }
   function setupIntro(){
-    var intro=document.getElementById("intro"), tog=document.getElementById("intro-toggle");
-    if(!intro) return;
-    var stored=null;
-    try{ stored=localStorage.getItem("fg-about-open"); }catch(e){}
-    setAboutOpen(stored==="1", false);
-    if(tog) tog.onclick=function(){ setAboutOpen(!intro.classList.contains("open"), true); };
     if(typeof placeMobileChrome==="function") placeMobileChrome();
   }
 
@@ -1172,32 +1132,41 @@ window.addEventListener("DOMContentLoaded",function(){
       try{
         var mr=map.getContainer().getBoundingClientRect();
         var col=document.getElementById("right-col");
-        var el=col||document.getElementById("intro");
-        if(el){ var ir=el.getBoundingClientRect(); top=Math.max(120, Math.round(ir.bottom-mr.top)+10); }
+        if(col){ var ir=col.getBoundingClientRect(); top=Math.max(120, Math.round(ir.bottom-mr.top)+10); }
       }catch(e){}
       return {top:top,bottom:24,left:10,right:10};
     }
-    /* Full left side for the lower 48; right padding clears the filter / about column. */
-    var top=88, bottom=32, left=16, right=48;
+    /* Lower 48 uses almost the full map width. Small right margin: the East Coast may sit
+       slightly under the translucent right panel; users can pan. Top padding clears the header. */
+    var top=88, bottom=32, left=16, right=28;
     try{
       var mr=map.getContainer().getBoundingClientRect();
       var mast=document.getElementById("mast");
       if(mast) top=Math.max(56, Math.round(mast.getBoundingClientRect().bottom-mr.top)+8);
-      var col=document.getElementById("right-col");
-      if(col){
-        var cr=col.getBoundingClientRect();
-        if(cr.width>40) right=Math.max(24, Math.round(mr.right-cr.left+8));
-      }
     }catch(e){}
     return {top:top,bottom:bottom,left:left,right:right};
   }
-  function fit(opts){ opts=opts||{}; fitSafe(HOME,{padding:introPad(),duration:(opts&&opts.duration)||0,maxZoom:6}); }
+  function hugWest(){
+    if(MOB()) return;
+    try{
+      var target=16;
+      var p=map.project({lng:-124.7, lat:49.0});
+      var dx=p.x-target;
+      if(dx>12) map.panBy([dx, 0], {duration:0});
+    }catch(e){}
+  }
+  function fit(opts){
+    opts=opts||{};
+    var d=(opts&&opts.duration)||0;
+    fitSafe(HOME,{padding:introPad(),duration:d,maxZoom:6});
+    if(d){ map.once("moveend", function(){ hugWest(); }); }
+    else { requestAnimationFrame(function(){ hugWest(); }); }
+  }
   var _fitResize;
   window.addEventListener("resize", function(){
     clearTimeout(_fitResize);
     _fitResize=setTimeout(function(){
       placeMobileChrome();
-      if(typeof capAboutBody==="function") capAboutBody();
       if(typeof viewMode!=="undefined" && viewMode==="national" && !document.body.classList.contains("panel-open")) fit({duration:0});
     }, 120);
   });

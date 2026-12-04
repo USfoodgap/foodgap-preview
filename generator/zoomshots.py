@@ -19,27 +19,27 @@ JS = """() => {
     }
   }
   const cam = window.__fgMap ? {zoom:+window.__fgMap.getZoom().toFixed(3), center:window.__fgMap.getCenter()} : null;
+  const fb=document.querySelector('.feedback-chip');
+  const zoom=document.querySelector('.maplibregl-ctrl-bottom-right');
   return {
     vw:innerWidth, vh:innerHeight,
     mast:r(document.getElementById('mast')),
-    kstat:r(document.getElementById('kstat')),
     right:r(document.getElementById('right-col')),
-    intro:r(document.getElementById('intro')),
+    credit:r(document.getElementById('map-credit')),
     legend:r(document.querySelector('.legend')),
     filters:r(document.getElementById('filters')),
-    actions:r(document.getElementById('header-actions')),
-    search:r(document.querySelector('.search')),
+    feedback:r(fb),
+    zoom:r(zoom),
     areas:(document.getElementById('stat-areas')||{}).textContent,
-    peopleFull:(document.querySelector('#stat-people .n-full')||{}).textContent,
-    peopleTitle:(document.getElementById('stat-people')||{}).title,
-    aboutOpen: document.getElementById('intro')?.classList.contains('open'),
+    version:(document.getElementById('app-version')||{}).textContent,
+    aboutEl: !!document.getElementById('intro'),
     modalOpen: document.getElementById('modal')?.classList.contains('open'),
     canvas: !!document.querySelector('#map canvas'),
     cam, proj
   };
 }"""
 
-async def shot(b, w, h, name, expand=False):
+async def shot(b, w, h, name):
     kw={"viewport":{"width":w,"height":h}}
     if w<=500: kw.update(device_scale_factor=2, is_mobile=True, has_touch=True)
     pg=await b.new_page(**kw)
@@ -47,13 +47,7 @@ async def shot(b, w, h, name, expand=False):
     await pg.add_init_script("try{localStorage.removeItem('fg-about-open');localStorage.removeItem('fg-intro-collapsed');}catch(e){}")
     await pg.goto(B+"/", wait_until="load")
     await pg.wait_for_selector("#map canvas", timeout=15000)
-    await pg.wait_for_timeout(3500)
-    if expand:
-        await pg.evaluate("""() => {
-          const tog=document.getElementById('intro-toggle');
-          if(tog) tog.click();
-        }""")
-        await pg.wait_for_timeout(800)
+    await pg.wait_for_timeout(3000)
     info=await pg.evaluate(JS)
     print(name, json.dumps(info))
     await pg.screenshot(path=f"{OUT}/{name}")
@@ -66,6 +60,5 @@ async def run():
         sizes=[((1024,768),"home-1024x768.png"),((1280,800),"home-1280x800.png"),((1440,900),"home-1440x900.png"),((390,844),"home-390x844.png")]
         for (w,h), name in sizes:
             await shot(b,w,h,name)
-        await shot(b,1280,800,"home-1280x800-about.png", expand=True)
         await b.close()
 asyncio.run(run())
