@@ -121,9 +121,11 @@
     padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
   .filter-toast button:hover{background:rgba(255,255,255,.14)}
   .filter-toast .toast-close{width:34px;min-width:34px;padding:0;font-size:17px;line-height:1}
-  .legend{position:absolute;z-index:5;bottom:26px;left:20px;width:244px;
-    background:rgba(18,24,31,.92);border:1px solid var(--line);border-radius:13px;padding:14px;backdrop-filter:blur(8px);box-shadow:var(--shadow)}
-  .legend h4{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:700}
+  .legend{position:absolute;z-index:5;bottom:26px;left:20px;width:280px;
+    background:rgba(11,15,20,.72);border:1px solid rgba(231,237,243,.18);border-radius:13px;padding:10px 12px;
+    backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+    box-shadow:0 8px 28px rgba(0,0,0,.35)}
+  .legend h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:700}
   .ramp{display:flex;height:9px;border-radius:5px;overflow:hidden;margin-bottom:6px}
   .ramp span{flex:1}
   .ramp-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
@@ -302,9 +304,10 @@
   }
 
   /* Left intro caption (non-blocking). Sits over padded Pacific, above the legend. */
-  .intro{position:absolute;z-index:6;left:20px;top:76px;width:280px;max-height:calc(100% - 76px - 26px - 200px);
-    overflow:auto;background:rgba(18,24,31,.94);border:1px solid var(--line);border-radius:13px;
-    padding:12px 12px 10px;backdrop-filter:blur(8px);box-shadow:var(--shadow);color:var(--text)}
+  .intro{position:absolute;z-index:6;left:20px;top:76px;width:280px;max-height:calc(100% - 76px - 26px - 110px);
+    overflow:auto;background:rgba(11,15,20,.72);border:1px solid rgba(231,237,243,.18);border-radius:13px;
+    padding:12px 12px 10px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+    box-shadow:0 8px 28px rgba(0,0,0,.35);color:var(--text)}
   .intro .tag{color:var(--accent);font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin:0 28px 6px 0}
   .intro h1{margin:0 0 6px;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
   .intro p{color:#cbd5df;font-size:12.5px;line-height:1.45;margin:0 0 6px}
@@ -328,6 +331,7 @@
   .intro.collapsed .intro-open{display:block}
   @media (min-width:721px){
     .legend{width:280px}
+    .legend .note{display:none}
   }
   @media (max-width:1040px){ .tagline{display:none} }
   @media (max-width:860px){ header .hstat{display:none} }
@@ -1152,7 +1156,7 @@ window.addEventListener("DOMContentLoaded",function(){
     return "https://tiles.openfreemap.org/styles/dark";
   }
   var map=new maplibregl.Map({container:"map",style:baseMapStyle(),
-    center:[-97,38],zoom:3,minZoom:1.8,maxZoom:13,maxBounds:[[-179,15],[-55,75]],dragRotate:false,attributionControl:true});
+    center:[-97,38],zoom:3,minZoom:1.8,maxZoom:13,maxBounds:[[-179,5],[-10,75]],dragRotate:false,attributionControl:true});
   map.touchZoomRotate.disableRotation();
   if(window.innerWidth<=720) map.setMinZoom(1.0); map.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-right");
   var colorExpr=["match",["get","tier"],"critical","#e64545","severe","#f0562e","moderate","#fb9a3c","minor","#fdcc5c","#888"];
@@ -1187,7 +1191,7 @@ window.addEventListener("DOMContentLoaded",function(){
       },40);
     });
   }
-  function introPad(animate){
+  function introPad(){
     if(MOB()){
       var intro=document.getElementById("intro"), top=200;
       try{
@@ -1196,11 +1200,38 @@ window.addEventListener("DOMContentLoaded",function(){
       }catch(e){}
       return {top:top,bottom:24,left:12,right:12};
     }
-    var intro=document.getElementById("intro");
-    var collapsed=intro && intro.classList.contains("collapsed");
-    return {top:120,bottom:44,left:collapsed?56:330,right:300};
+    /* Size the lower 48 to the visible map, with the left caption slightly overlapping the Pacific / west edge. */
+    var OVERLAP=56;
+    var top=100, bottom=32, left=40, right=48;
+    try{
+      var mr=map.getContainer().getBoundingClientRect();
+      var hdr=document.querySelector("header");
+      if(hdr) top=Math.max(72, Math.round(hdr.getBoundingClientRect().bottom-mr.top)+6);
+      var intro=document.getElementById("intro");
+      if(intro){
+        var ir=intro.getBoundingClientRect();
+        var collapsed=intro.classList.contains("collapsed");
+        left=Math.max(20, Math.round(ir.right-mr.left-(collapsed?8:OVERLAP)));
+      }
+      var filters=document.getElementById("filters");
+      if(filters){
+        var fr=filters.getBoundingClientRect();
+        if(fr.width>40 && fr.top<mr.bottom){
+          /* Keep Maine/Florida clear of the filter card; a small gap, no overlap on the east. */
+          right=Math.max(24, Math.round(mr.right-fr.left+8));
+        }
+      }
+    }catch(e){}
+    return {top:top,bottom:bottom,left:left,right:right};
   }
-  function fit(opts){ opts=opts||{}; fitSafe(HOME,{padding:introPad(),duration:opts.duration||0}); }
+  function fit(opts){ opts=opts||{}; fitSafe(HOME,{padding:introPad(),duration:(opts&&opts.duration)||0,maxZoom:6}); }
+  var _fitResize;
+  window.addEventListener("resize", function(){
+    clearTimeout(_fitResize);
+    _fitResize=setTimeout(function(){
+      if(typeof viewMode!=="undefined" && viewMode==="national" && !document.body.classList.contains("panel-open")) fit({duration:0});
+    }, 120);
+  });
   function hasDivisionSource(){ return map.getSource && !!map.getSource("divisions"); }
   var basemapFailed=false;
   function showBasemapFallback(){
@@ -1526,7 +1557,7 @@ window.addEventListener("DOMContentLoaded",function(){
     panel.classList.remove("open"); document.body.classList.remove("panel-open");
     try{ history.replaceState(null,"",langUrl(null)); }catch(e){}
     setStatus("United States");
-    fitSafe(HOME,{padding:MOB()?{top:130,bottom:24,left:12,right:12}:{top:120,bottom:44,left:44,right:40},duration:dur(700)});
+    fit({duration:dur(700)});
   }
   function selectState(stateName){
     var S=STATE_INDEX[stateName]; if(!S) return;
@@ -1639,7 +1670,7 @@ window.addEventListener("DOMContentLoaded",function(){
   function closePanel(){ panel.style.transition=""; panel.style.transform=""; if(MOB()&&window.__clearHover) window.__clearHover(); var wasOpen=panel.classList.contains("open"); panel.classList.remove("open"); document.body.classList.remove("panel-open"); curKey=null; clearSelected();
     currentSelection=null; viewMode="national"; focusedState=null; updateFocusPaint();
     try{ history.replaceState(null,"",langUrl(null)); }catch(e){}
-    if(wasOpen) fitSafe(HOME,{padding:MOB()?{top:130,bottom:24,left:12,right:12}:{top:120,bottom:44,left:44,right:40},duration:dur(700)}); }
+    if(wasOpen) fit({duration:dur(700)}); }
   document.getElementById("panel-close").onclick=closePanel;
   (function(){ var sy=0,dy=0,drag=false;
     panel.addEventListener("touchstart",function(e){ if(!MOB()||!panel.classList.contains("open"))return;
