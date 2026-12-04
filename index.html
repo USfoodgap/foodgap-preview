@@ -49,16 +49,25 @@
   .maplibregl-ctrl-attrib{font-size:10px;opacity:.7}
   button{font-family:inherit}
   a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px rgba(240,86,46,.45)}
-  header{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 20px;
-    background:linear-gradient(180deg,rgba(8,11,15,.92),rgba(8,11,15,.55) 70%,transparent);pointer-events:none}
-  header .brand{pointer-events:auto;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-  .wordmark{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  :root{--stat-red:#dc2626} /* dark red; 3.98:1 on #0b0f14, AA for large/bold numbers */
+  header.mast{position:absolute;z-index:6;top:8px;left:16px;right:auto;width:auto;
+    max-width:min(640px,calc(100% - 360px));display:block;padding:4px 20px 16px 4px;
+    background:linear-gradient(90deg,rgba(8,11,15,.82) 0%,rgba(8,11,15,.55) 78%,rgba(8,11,15,0) 100%);
+    pointer-events:auto;border-radius:0 0 16px 0}
+  .wordmark{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1;display:block;
+    text-shadow:0 1px 3px rgba(0,0,0,.85)}
   .wordmark .dot{color:var(--accent)}
-  .tagline{font-size:12.5px;color:var(--muted);font-weight:500}
-  header .spacer{flex:1}
-  .hstat{pointer-events:auto;display:flex;gap:20px;align-items:center;margin-right:4px}
-  .hstat .n{font-size:15px;font-weight:700}
-  .hstat .l{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+  .kstat{display:flex;gap:22px;align-items:flex-start;margin:10px 0 8px;flex-wrap:nowrap}
+  .kstat > div{flex:0 1 auto;min-width:0}
+  .kstat .n{font-size:28px;font-weight:800;color:var(--stat-red);font-variant-numeric:tabular-nums;line-height:1;
+    letter-spacing:-.03em;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+  .kstat .n .n-short{display:none}
+  .kstat .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:4px;line-height:1.25;
+    text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  .kstat .l .l-short{display:none}
+  .mast-lede{margin:0;max-width:620px;color:#d5dee6;font-size:12.5px;line-height:1.45;
+    text-shadow:0 1px 3px rgba(0,0,0,.85)}
+  .mast-lede b{color:#fff;font-weight:700}
   .btn-ghost{pointer-events:auto;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);
     min-height:40px;padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;flex:none}
   .btn-ghost:hover{background:rgba(255,255,255,.12)}
@@ -67,7 +76,13 @@
   .mobile-tools{display:none;position:absolute;z-index:7;left:20px;right:20px;top:118px;gap:8px}
   .mobile-tools .btn-ghost{flex:1;background:rgba(18,24,31,.92);backdrop-filter:blur(8px);box-shadow:var(--shadow)}
   .filters .sheet-close{display:none}
-  .search{position:absolute;z-index:8;top:64px;right:20px;width:300px;max-width:calc(100vw - 40px)}
+  .right-col{position:absolute;z-index:8;top:10px;right:16px;width:300px;max-width:calc(100vw - 32px);
+    max-height:calc(100% - 20px);display:flex;flex-direction:column;gap:8px;pointer-events:none;
+    overflow-x:hidden;overflow-y:auto}
+  .right-col > *{pointer-events:auto;flex:none}
+  .header-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-start}
+  .header-actions .btn-ghost{min-height:32px;padding:4px 8px;font-size:12px}
+  .search{position:relative;z-index:8;top:auto;right:auto;width:auto;max-width:none}
   .search input{width:100%;padding:11px 14px;border-radius:11px;border:1px solid var(--line);
     min-height:44px;background:rgba(18,24,31,.92);color:var(--text);font-size:14px;backdrop-filter:blur(8px);box-shadow:var(--shadow)}
   .search input::placeholder{color:var(--faint)}
@@ -85,17 +100,16 @@
   .results .geo-off{padding:9px 13px;font-size:13px;color:var(--faint);border-bottom:1px solid var(--line)}
   .results .geo-off:last-child{border-bottom:0}
   .results button.geo-offmap>div:first-child{color:var(--muted)}
-  .geo-note{position:absolute;z-index:9;top:116px;right:20px;width:300px;max-width:calc(100vw - 40px);display:none;align-items:center;gap:8px;
+  .geo-note{position:relative;z-index:9;top:auto;right:auto;width:auto;max-width:none;display:none;align-items:center;gap:8px;
     background:rgba(18,24,31,.96);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:8px 8px 8px 12px;
     box-shadow:var(--shadow);backdrop-filter:blur(8px)}
   .geo-note.open{display:flex}
   .geo-note span{flex:1;color:var(--text);font-size:12.5px;font-weight:650;line-height:1.35}
   .geo-note button{width:34px;min-width:34px;min-height:34px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);font-size:17px;line-height:1;cursor:pointer}
-  body.panel-open .geo-note{top:64px;right:430px}
   .cmp-geo-note{display:none;margin:0 0 10px;padding:8px 12px;border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,255,255,.04);color:var(--muted);font-size:12.5px;line-height:1.5}
   .cmp-geo-note.open{display:block}
   .cmp-list .geo-cmp-head{text-transform:none;letter-spacing:0;font-size:12px;color:var(--muted)}
-  .filters{position:absolute;z-index:5;top:120px;right:20px;width:300px;max-width:calc(100vw - 40px);
+  .filters{position:relative;z-index:5;top:auto;right:auto;width:auto;max-width:none;
     background:rgba(18,24,31,.92);border:1px solid var(--line);border-radius:13px;padding:13px 14px;backdrop-filter:blur(8px);box-shadow:var(--shadow)}
   .filters h4{margin:0 0 9px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:700}
   .filters h4.mt{margin-top:14px}
@@ -112,7 +126,7 @@
   .th-row b{color:var(--text);font-weight:700}
   .filters input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;margin:2px 0}
   .filters input[type=range][disabled]{opacity:.4}
-  .filter-toast{position:absolute;z-index:9;top:318px;right:20px;width:300px;max-width:calc(100vw - 40px);display:none;
+  .filter-toast{position:absolute;z-index:9;top:auto;bottom:24px;right:16px;width:300px;max-width:calc(100vw - 32px);display:none;
     align-items:center;gap:8px;background:rgba(18,24,31,.96);border:1px solid var(--line);border-left:4px solid var(--accent);
     border-radius:10px;padding:10px 10px 10px 12px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
   .filter-toast.open{display:flex}
@@ -274,7 +288,7 @@
     @page{size:letter;margin:.55in}
     html,body{height:auto;overflow:visible;background:#fff;color:#111}
     body{font-size:11pt}
-    #map,header,.search,.filters,.filter-toast,.legend,.mobile-tools,.modal-bg,.basemap-notice,.skip-link,.maplibregl-control-container,.maplibregl-ctrl,.feedback-chip,.fb-toast{display:none!important}
+    #map,header,.right-col,.search,.filters,.filter-toast,.legend,.mobile-tools,.modal-bg,.basemap-notice,.skip-link,.maplibregl-control-container,.maplibregl-ctrl,.feedback-chip,.fb-toast{display:none!important}
     .panel{position:static!important;transform:none!important;width:100%!important;max-width:none!important;height:auto!important;overflow:visible!important;
       background:#fff!important;color:#111!important;border:0!important;box-shadow:none!important;padding:0!important}
     .panel:not(.open) #panel-body::before{content:"Open a region panel before printing.";display:block;color:#444;font-weight:700}
@@ -303,47 +317,49 @@
   .p-foot{border-top:1px solid #bbb!important;font-size:9.5pt!important}
   }
 
-  /* Left intro caption (non-blocking). Sits over padded Pacific, above the legend. */
-  .intro{position:absolute;z-index:6;left:20px;top:76px;width:280px;max-height:calc(100% - 76px - 26px - 110px);
-    overflow:auto;background:rgba(11,15,20,.72);border:1px solid rgba(231,237,243,.18);border-radius:13px;
-    padding:12px 12px 10px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
-    box-shadow:0 8px 28px rgba(0,0,0,.35);color:var(--text)}
-  .intro .tag{color:var(--accent);font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin:0 28px 6px 0}
-  .intro h1{margin:0 0 6px;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
-  .intro p{color:#cbd5df;font-size:12.5px;line-height:1.45;margin:0 0 6px}
-  .intro .kstat{display:flex;gap:8px;margin:8px 0 6px;flex-wrap:nowrap}
-  .intro .kstat > div{flex:1 1 0;min-width:0}
-  .intro .kstat .n{font-size:16px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1}
-  .intro .kstat .l{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-top:2px;line-height:1.2}
+  /* About this map: collapsed-by-default accordion under the right-hand filters. */
+  .about-map{background:rgba(11,15,20,.72);border:1px solid rgba(231,237,243,.18);border-radius:13px;
+    backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+    box-shadow:0 8px 28px rgba(0,0,0,.35);color:var(--text);overflow:hidden}
+  .about-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    min-height:40px;padding:8px 12px;background:transparent;border:0;color:var(--text);
+    font:700 13px/1.2 var(--sans);cursor:pointer;text-align:left}
+  .about-toggle:hover{background:rgba(255,255,255,.06)}
+  .about-toggle .caret{font-size:12px;color:var(--faint);transition:transform .15s;flex:none}
+  .about-map.open .about-toggle .caret{transform:rotate(90deg)}
+  .about-map .intro-body{display:none;padding:0 12px 12px;max-height:min(280px,40vh);overflow-y:auto}
+  .about-map.open .intro-body{display:block}
+  .about-map .tag{color:var(--accent);font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
+  .about-map h2{margin:0 0 6px;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .about-map p{color:#cbd5df;font-size:12.5px;line-height:1.45;margin:0 0 6px}
   .intro-src{font-size:12px;color:var(--faint);margin:4px 0 0}
   .intro-src button{background:none;border:0;padding:0;color:var(--muted);font:inherit;font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
   .intro-src a{color:var(--muted)}
-  .intro .version{margin-top:8px;font-size:10.5px;color:var(--faint)}
-  .intro .version-credit{color:var(--faint);font-weight:400}
-  .intro-toggle{position:absolute;top:8px;right:8px;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;
-    background:rgba(255,255,255,.06);color:var(--text);font-size:16px;line-height:1;cursor:pointer}
-  .intro-toggle:hover{background:rgba(255,255,255,.12)}
-  .intro-open{display:none;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;cursor:pointer;padding:2px 28px 2px 0}
-  .intro-open .tag{margin:0 0 2px;display:block}
-  .intro-open b{display:block;font-size:14px;font-weight:700;line-height:1.3}
-  .intro.collapsed{max-height:none;overflow:visible;padding:10px 12px}
-  .intro.collapsed .intro-body{display:none}
-  .intro.collapsed .intro-open{display:block}
+  .about-map .version{margin-top:8px;font-size:10.5px;color:var(--faint)}
+  .about-map .version-credit{color:var(--faint);font-weight:400}
   @media (min-width:721px){
-    .legend{width:280px}
+    .legend{width:260px}
     .legend .note{display:none}
   }
-  @media (max-width:1040px){ .tagline{display:none} }
-  @media (max-width:860px){ header .hstat{display:none} }
+  body.panel-open .right-col,body.panel-open .geo-note,body.panel-open .filter-toast{display:none}
   @media (max-width:720px){
-    header{gap:8px;padding:10px 12px}
-    .wordmark{font-size:19px}
-    header .brand{flex:1;min-width:0}
-    header .spacer{display:none}
-    header > #method-btn,header > #about-btn,header > #table-btn,header > #us-csv-btn{display:none}
-    header .hstat{display:none}
+    header.mast{top:6px;left:10px;right:10px;max-width:none;width:auto;padding:2px 6px 8px 2px}
+    .wordmark{font-size:18px}
+    .header-actions{display:none}
+    .kstat{gap:12px;margin:8px 0 0;width:100%}
+    .kstat > div{white-space:nowrap}
+    .kstat .n{display:inline;font-size:18px;letter-spacing:-.02em}
+    .kstat .n .n-full{display:none}
+    .kstat .n .n-short{display:inline}
+    .kstat .l{display:inline;font-size:10px;text-transform:none;letter-spacing:0;margin-top:0;margin-left:4px}
+    .kstat .l .l-full{display:none}
+    .kstat .l .l-short{display:inline}
+    .mast-lede{display:none}
     .btn-ghost{min-height:44px;padding:9px 11px}
-    .search{top:68px;left:12px;right:12px;width:auto;max-width:none}
+    .right-col{top:auto;left:10px;right:10px;width:auto;max-width:none;max-height:none;
+      margin-top:0;position:absolute;/* placed by JS? no — use a top offset below mast via CSS variable */
+      top:var(--mast-bottom, 118px);overflow:visible}
+    .search{top:auto;left:auto;right:auto;width:auto;max-width:none}
     .search input{padding:11px 13px;font-size:16px}
     .mobile-tools{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;left:0;right:0;top:auto;bottom:0;position:fixed;z-index:9;
       background:rgba(14,20,27,.97);border-top:1px solid var(--line);backdrop-filter:blur(10px);
@@ -367,15 +383,9 @@
     .maplibregl-ctrl-bottom-right{bottom:10px}
     .maplibregl-ctrl-bottom-left{bottom:10px}
     .maplibregl-ctrl-group{display:none}
-.intro{left:12px;right:12px;top:122px;width:auto;max-height:none;padding:10px 12px;z-index:8}
-    .intro h1{font-size:16px;margin:0 0 6px}
-    .intro.collapsed{padding:8px 12px}
-    .intro.collapsed .intro-body{display:block}
-    .intro.collapsed .intro-copy,.intro.collapsed .intro-src,.intro.collapsed .version,.intro.collapsed .intro-open{display:none}
-    .intro.collapsed h1{font-size:14px;margin:0 28px 4px 0}
-    .intro.collapsed .kstat{margin:4px 0 0}
-    .intro.collapsed .kstat .n{font-size:16px}
-    body.panel-open .intro{display:none}
+    .about-map{border-radius:11px}
+    .about-map .intro-body{max-height:min(240px,36vh)}
+    body.panel-open .right-col{display:none}
     .feedback-chip{bottom:calc(64px + env(safe-area-inset-bottom));right:12px}
     .basemap-notice{left:12px;right:12px;width:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
     .filter-toast{left:12px;right:12px;top:auto;width:auto;max-width:none;bottom:calc(118px + env(safe-area-inset-bottom))}
@@ -426,8 +436,7 @@
     font-family:Georgia,"Times New Roman",serif;letter-spacing:-.03em;margin:0 0 14px}
   #modal .modal .tag{letter-spacing:.12em;font-size:11px}
   #modal .modal .cta{font-size:15px;letter-spacing:.01em}
-  header{padding:12px 18px}
-  .wordmark{font-size:20px}
+  .wordmark{font-size:21px}
   .legend .note b{color:#fff}
 
   /* map name tip: desktop hover + mobile finger-follow */
@@ -446,12 +455,12 @@
   .fg-banner{height:30px;line-height:30px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#3a2a05;color:#ffe2a3;font-size:13px;text-align:center;padding:0 10px}
   .fg-banner a{color:#ffd27a}
   .fg-app{position:relative;height:calc(100vh - var(--bnr));height:calc(100dvh - var(--bnr));overflow:hidden;transform:translateZ(0)}
-  header .fg-nav{text-decoration:none;display:inline-flex;align-items:center}
+  header .fg-nav,.header-actions .fg-nav,.right-col .fg-nav{text-decoration:none;display:inline-flex;align-items:center}
   .fg-more{position:absolute;z-index:5;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(18,24,31,.92);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 14px;font-size:13px;text-decoration:none}
   .fg-full{display:block;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--accent);border-radius:9px;color:#ffb59c;text-decoration:none;font-weight:600}
   .fg-full:hover{background:rgba(240,86,46,.12)}
   @media (max-width:640px){
-    header .fg-nav{display:none}
+    header .fg-nav,.header-actions .fg-nav,.right-col .fg-nav{display:none}
     .fg-more{display:none}
     .fg-app{height:calc(100vh - var(--bnr) - 56px);height:calc(100dvh - var(--bnr) - 56px)}
   }
@@ -501,25 +510,34 @@
 <div class="map-vignette" aria-hidden="true"></div>
 <div id="status" class="sr-only" aria-live="polite"></div>
 <div class="basemap-notice" id="basemap-notice" role="status" aria-live="polite">Basemap unavailable. Data layer still works.</div>
-<header>
-  <div class="brand">
-    <span class="wordmark">The Food Gap<span class="dot">.</span></span>
-    <span class="tagline" id="tagline">Mapping food-desert severity across the United States</span>
+<header class="mast" id="mast">
+  <span class="wordmark">The Food Gap<span class="dot">.</span></span>
+  <div class="kstat" id="kstat">
+    <div>
+      <div class="n" id="stat-areas">—</div>
+      <div class="l" id="stat-areas-label"><span class="l-full">counties with food deserts</span><span class="l-short">counties</span></div>
+    </div>
+    <div id="stat-people-wrap">
+      <div class="n" id="stat-people" title=""><span class="n-full">—</span><span class="n-short">—</span></div>
+      <div class="l" id="stat-people-label"><span class="l-full">people with low food access</span><span class="l-short">people</span></div>
+    </div>
+    <div>
+      <div class="n" id="stat-provs">—</div>
+      <div class="l" id="stat-provs-label"><span class="l-full">states + DC</span><span class="l-short">states + DC</span></div>
+    </div>
   </div>
-  
-  <div class="spacer"></div>
-  <div class="hstat">
-    <div><div class="n" id="stat-areas">—</div><div class="l" id="stat-areas-label">counties</div></div>
-    <div><div class="n" id="stat-people">—</div><div class="l" id="stat-people-label">people with low food access</div></div>
-  </div>
+  <p class="mast-lede">When a household's income falls too low, reliable access to enough healthy food is often the first thing to go. This map shades the <b>2,083 U.S. counties that contain food-desert tracts</b> — not every U.S. county — by a <b>custom severity index</b> from the USDA Food Access Research Atlas (2019), not a published USDA LILA %.</p>
+</header>
+<div class="right-col" id="right-col">
+  <div class="header-actions" id="header-actions">
   <button class="btn-ghost" id="method-btn">Methodology</button>
-  <button class="btn-ghost" id="about-btn">About &amp; Data</button>
-  <button class="btn-ghost" id="table-btn">Compare states or counties</button>
-  <button class="btn-ghost" id="us-csv-btn">Download US CSV</button>
+  <button class="btn-ghost" id="about-btn" aria-label="About &amp; Data">About</button>
+  <button class="btn-ghost" id="table-btn" aria-label="Compare states or counties">Compare</button>
+  <button class="btn-ghost" id="us-csv-btn" aria-label="Download US CSV">Download CSV</button>
   <a class="btn-ghost fg-nav" href="states/">States</a>
   <a class="btn-ghost fg-nav" href="stories/">Stories</a>
   <a class="btn-ghost fg-nav" href="faq/">FAQ</a>
-</header>
+  </div>
 <div class="search">
   <input id="search" type="text" placeholder="Search state, county, city, or ZIP…" autocomplete="off" aria-label="Search by state, county, city, or ZIP code" aria-controls="results" aria-expanded="false" />
   <div class="results" id="results" role="listbox"></div>
@@ -551,6 +569,22 @@
   <label class="th-row"><input type="checkbox" id="th-rate-on" /><span><span id="threshold-label">Severity ≥</span> <b id="th-rate-val">50</b></span></label>
   <input type="range" id="th-rate" min="0" max="100" step="5" value="50" disabled />
 </div>
+<aside class="about-map" id="intro" aria-label="About this map">
+  <button type="button" class="about-toggle" id="intro-toggle" aria-expanded="false" aria-controls="intro-body">
+    <span>About this map</span><span class="caret" aria-hidden="true">▸</span>
+  </button>
+  <div class="intro-body" id="intro-body" hidden>
+    <div class="tag">The Food Gap · United States</div>
+    <h2>Which communities face the greatest risk of food insecurity?</h2>
+    <div class="intro-copy">
+    <p>When a household's income falls too low, reliable access to enough healthy food is often the first thing to go.</p>
+    <p>This map shows <b>2,083 U.S. counties that contain food-desert tracts</b> — not every U.S. county — shaded by a <b>custom severity index</b> from USDA Food Access Research Atlas (2019) tract data. Severity is this Atlas-based index, not a published USDA LILA %.</p>
+    </div>
+    <p class="intro-src"><button type="button" id="intro-sources">Sources</button> · <a href="about/">About</a> · <a href="data/">Data</a></p>
+    <div class="version">Version <span id="app-version">—</span><span class="version-credit"> · Chris H</span></div>
+  </div>
+</aside>
+</div>
 <div class="filter-toast" id="filter-toast" role="status" aria-live="polite">
   <span id="filter-toast-text">0 regions match</span>
   <button type="button" id="filter-reset">Reset filters</button>
@@ -570,25 +604,6 @@
   <button class="close" id="panel-close" aria-label="Close">&times;</button>
   <div id="panel-body"></div>
 </div>
-<aside class="intro" id="intro" aria-label="About this map">
-  <button type="button" class="intro-toggle" id="intro-toggle" aria-expanded="true" aria-controls="intro-body" title="Hide caption">–</button>
-  <button type="button" class="intro-open" id="intro-open" aria-expanded="false"><span class="tag">The Food Gap</span><b>About this map</b></button>
-  <div class="intro-body" id="intro-body">
-    <div class="tag">The Food Gap · United States</div>
-    <h1>Which communities face the greatest risk of food insecurity?</h1>
-    <div class="intro-copy">
-    <p>When a household's income falls too low, reliable access to enough healthy food is often the first thing to go.</p>
-    <p>This map shows <b>2,083 U.S. counties that contain food-desert tracts</b> — not every U.S. county — shaded by a <b>custom severity index</b> from USDA Food Access Research Atlas (2019) tract data.</p>
-    </div>
-    <div class="kstat">
-      <div><div class="n" id="m-areas">—</div><div class="l">counties with deserts</div></div>
-      <div><div class="n" id="m-people">—</div><div class="l">people with low food access</div></div>
-      <div><div class="n" id="m-provs">—</div><div class="l">states + DC</div></div>
-    </div>
-    <p class="intro-src"><button type="button" id="intro-sources">Sources</button> · <a href="about/">About</a> · <a href="data/">Data</a></p>
-    <div class="version">Version <span id="app-version">—</span><span class="version-credit"> · Chris H</span></div>
-  </div>
-</aside>
 <div class="modal-bg" id="modal">
   <div class="modal">
     <div class="splash-scroll">
@@ -739,6 +754,8 @@ window.addEventListener("DOMContentLoaded",function(){
     window.addEventListener("load",function(){window.scrollTo(0,0);});
   }catch(e){}
   var APP_VERSION="2.8";
+  function MOB(){return window.innerWidth<=720;}
+
   var US=window.US_DATA, USNAT=window.US_NATIONAL, USPEND=window.US_SPEND||{weekly:119,produce_pct:12.0}, USMED=window.US_MEDINC||78900, USX=window.USA_EXTRA||{}, USLET=window.US_LETTUCE||3.28;
   var esc=function(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");};
   var deacc=function(s){try{return s.normalize("NFD").replace(/[̀-ͯ]/g,"");}catch(e){return s;}};
@@ -848,25 +865,35 @@ window.addEventListener("DOMContentLoaded",function(){
     var src=document.getElementById("intro-sources");
     if(src) src.onclick=function(){ methodEl.classList.add("open"); };
   }
-  function setIntroCollapsed(collapsed, refit){
-    var intro=document.getElementById("intro"), tog=document.getElementById("intro-toggle"), openBtn=document.getElementById("intro-open");
+  function capAboutBody(){
+    var intro=document.getElementById("intro"), body=document.getElementById("intro-body");
+    var col=document.getElementById("right-col"), tog=document.getElementById("intro-toggle");
+    if(!intro||!body||!col) return;
+    if(!intro.classList.contains("open")){ body.style.maxHeight=""; return; }
+    var app=(document.getElementById("fg-app")||document.body).getBoundingClientRect();
+    var top=intro.getBoundingClientRect().top;
+    var togH=tog?tog.offsetHeight:40;
+    var room=Math.floor(app.bottom-top-togH-12);
+    body.style.maxHeight=Math.max(100, room)+"px";
+  }
+  function setAboutOpen(open, refit){
+    var intro=document.getElementById("intro"), tog=document.getElementById("intro-toggle"), body=document.getElementById("intro-body");
     if(!intro) return;
-    intro.classList.toggle("collapsed", !!collapsed);
-    if(tog){ tog.setAttribute("aria-expanded", collapsed?"false":"true"); tog.textContent=collapsed?"+":"–"; tog.title=collapsed?"Show caption":"Hide caption"; }
-    if(openBtn) openBtn.setAttribute("aria-expanded", collapsed?"false":"true");
-    try{ localStorage.setItem("fg-intro-collapsed", collapsed?"1":"0"); }catch(e){}
+    intro.classList.toggle("open", !!open);
+    if(body){ if(open) body.removeAttribute("hidden"); else body.setAttribute("hidden",""); }
+    if(tog) tog.setAttribute("aria-expanded", open?"true":"false");
+    try{ localStorage.setItem("fg-about-open", open?"1":"0"); }catch(e){}
+    capAboutBody();
     if(refit && typeof fit==="function") fit({duration:400});
   }
   function setupIntro(){
-    var intro=document.getElementById("intro"), tog=document.getElementById("intro-toggle"), openBtn=document.getElementById("intro-open");
+    var intro=document.getElementById("intro"), tog=document.getElementById("intro-toggle");
     if(!intro) return;
     var stored=null;
-    try{ stored=localStorage.getItem("fg-intro-collapsed"); }catch(e){}
-    var isMob=window.innerWidth<=720;
-    var collapsed = stored===null ? isMob : stored==="1";
-    setIntroCollapsed(collapsed, false);
-    if(tog) tog.onclick=function(){ setIntroCollapsed(!intro.classList.contains("collapsed"), true); };
-    if(openBtn) openBtn.onclick=function(){ setIntroCollapsed(false, true); };
+    try{ stored=localStorage.getItem("fg-about-open"); }catch(e){}
+    setAboutOpen(stored==="1", false);
+    if(tog) tog.onclick=function(){ setAboutOpen(!intro.classList.contains("open"), true); };
+    if(typeof placeMobileChrome==="function") placeMobileChrome();
   }
 
   function renderLanguage(){
@@ -875,8 +902,8 @@ window.addEventListener("DOMContentLoaded",function(){
     var desc=document.querySelector('meta[name="description"]'); if(desc) desc.setAttribute("content",tr("description"));
     var ogt=document.querySelector('meta[property="og:title"]'); if(ogt) ogt.setAttribute("content",tr("title"));
     var ogd=document.querySelector('meta[property="og:description"]'); if(ogd) ogd.setAttribute("content",tr("description"));
-    setTxt("tagline",tr("tagline")); setTxt("stat-areas-label",tr("censusDivisions")); setTxt("stat-people-label",tr("peopleLow"));
-    setTxt("method-btn",tr("method")); setTxt("about-btn",tr("about")); setTxt("table-btn",tr("table")); setTxt("us-csv-btn",tr("downloadUsCsv")); setTxt("mobile-us-csv-btn",tr("downloadUsCsv"));
+    /* Headline labels are static (full + short forms); do not overwrite. */
+    setTxt("method-btn",tr("method")); setTxt("about-btn","About"); setTxt("table-btn","Compare"); setTxt("us-csv-btn","Download CSV"); setTxt("mobile-us-csv-btn",tr("downloadUsCsv"));
     setTxt("mobile-method-btn",tr("method")); setTxt("mobile-about-btn",tr("about"));
     setTxt("mobile-filter-btn",tr("mobileFilters")); setTxt("mobile-table-btn",tr("table")); setTxt("skip-data",tr("skipData"));
     setTxt("filter-title",tr("filterTitle")); setTxt("threshold-title","Threshold");
@@ -907,9 +934,28 @@ window.addEventListener("DOMContentLoaded",function(){
   // ---- headline stats (computed from the data) ----
   var totalLow=0, provs=new Set();
   US.features.forEach(function(f){ var p=f.properties; totalLow+=(p.people_affected||0); provs.add(p.province); });
+  function compactPeople(n){
+    if(num(n)) return "—";
+    if(n>=1e6){ var t=Math.round(n/1e5)/10; return (t%1===0?t.toFixed(0):t.toFixed(1))+" million"; }
+    return fmt(n);
+  }
+  function compactPeopleShort(n){
+    if(num(n)) return "—";
+    if(n>=1e6){ var t=Math.round(n/1e5)/10; return (t%1===0?t.toFixed(0):t.toFixed(1))+"M"; }
+    return fmt(n);
+  }
   function refreshHeadlines(){
-    setTxt("stat-areas", fmt(US.features.length)); setTxt("stat-people", fmt(totalLow));
-    setTxt("m-areas", fmt(US.features.length)); setTxt("m-people", fmt(totalLow)); setTxt("m-provs", fmt(provs.size));
+    setTxt("stat-areas", fmt(US.features.length));
+    setTxt("stat-provs", fmt(provs.size));
+    var pe=document.getElementById("stat-people");
+    if(pe){
+      var f=pe.querySelector(".n-full"), s=pe.querySelector(".n-short");
+      if(f) f.textContent=compactPeople(totalLow); else pe.textContent=compactPeople(totalLow);
+      if(s) s.textContent=compactPeopleShort(totalLow);
+      pe.setAttribute("title", fmt(totalLow));
+      var wrap=document.getElementById("stat-people-wrap");
+      if(wrap) wrap.setAttribute("title", fmt(totalLow)+" people with low food access");
+    }
     setTxt("app-version", APP_VERSION);
   }
 
@@ -1161,7 +1207,6 @@ window.addEventListener("DOMContentLoaded",function(){
   if(window.innerWidth<=720) map.setMinZoom(1.0); map.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-right");
   var colorExpr=["match",["get","tier"],"critical","#e64545","severe","#f0562e","moderate","#fb9a3c","minor","#fdcc5c","#888"];
   var HOME=[[-124.7,24.3],[-66.9,49.5]];
-  var MOB=function(){return window.innerWidth<=720;};
   function safePad(p){ try{var c=map.getContainer(),w=c.clientWidth,h=c.clientHeight;
     var q={top:p.top||0,bottom:p.bottom||0,left:p.left||0,right:p.right||0},s;
     if(q.left+q.right>w*0.9){s=(w*0.9)/(q.left+q.right);q.left=Math.floor(q.left*s);q.right=Math.floor(q.right*s);}
@@ -1191,35 +1236,39 @@ window.addEventListener("DOMContentLoaded",function(){
       },40);
     });
   }
+  function placeMobileChrome(){
+    if(window.innerWidth>720){ document.documentElement.style.removeProperty("--mast-bottom"); return; }
+    try{
+      var mast=document.getElementById("mast");
+      var app=document.getElementById("fg-app")||document.body;
+      if(mast){
+        var top=Math.round(mast.getBoundingClientRect().bottom-app.getBoundingClientRect().top)+8;
+        document.documentElement.style.setProperty("--mast-bottom", top+"px");
+      }
+    }catch(e){}
+  }
   function introPad(){
+    placeMobileChrome();
     if(MOB()){
-      var intro=document.getElementById("intro"), top=200;
+      var top=200;
       try{
         var mr=map.getContainer().getBoundingClientRect();
-        if(intro){ var ir=intro.getBoundingClientRect(); top=Math.max(160, Math.round(ir.bottom-mr.top)+12); }
+        var col=document.getElementById("right-col");
+        var el=col||document.getElementById("intro");
+        if(el){ var ir=el.getBoundingClientRect(); top=Math.max(120, Math.round(ir.bottom-mr.top)+10); }
       }catch(e){}
-      return {top:top,bottom:24,left:12,right:12};
+      return {top:top,bottom:24,left:10,right:10};
     }
-    /* Size the lower 48 to the visible map, with the left caption slightly overlapping the Pacific / west edge. */
-    var OVERLAP=56;
-    var top=100, bottom=32, left=40, right=48;
+    /* Full left side for the lower 48; right padding clears the filter / about column. */
+    var top=88, bottom=32, left=16, right=48;
     try{
       var mr=map.getContainer().getBoundingClientRect();
-      var hdr=document.querySelector("header");
-      if(hdr) top=Math.max(72, Math.round(hdr.getBoundingClientRect().bottom-mr.top)+6);
-      var intro=document.getElementById("intro");
-      if(intro){
-        var ir=intro.getBoundingClientRect();
-        var collapsed=intro.classList.contains("collapsed");
-        left=Math.max(20, Math.round(ir.right-mr.left-(collapsed?8:OVERLAP)));
-      }
-      var filters=document.getElementById("filters");
-      if(filters){
-        var fr=filters.getBoundingClientRect();
-        if(fr.width>40 && fr.top<mr.bottom){
-          /* Keep Maine/Florida clear of the filter card; a small gap, no overlap on the east. */
-          right=Math.max(24, Math.round(mr.right-fr.left+8));
-        }
+      var mast=document.getElementById("mast");
+      if(mast) top=Math.max(56, Math.round(mast.getBoundingClientRect().bottom-mr.top)+8);
+      var col=document.getElementById("right-col");
+      if(col){
+        var cr=col.getBoundingClientRect();
+        if(cr.width>40) right=Math.max(24, Math.round(mr.right-cr.left+8));
       }
     }catch(e){}
     return {top:top,bottom:bottom,left:left,right:right};
@@ -1229,6 +1278,8 @@ window.addEventListener("DOMContentLoaded",function(){
   window.addEventListener("resize", function(){
     clearTimeout(_fitResize);
     _fitResize=setTimeout(function(){
+      placeMobileChrome();
+      if(typeof capAboutBody==="function") capAboutBody();
       if(typeof viewMode!=="undefined" && viewMode==="national" && !document.body.classList.contains("panel-open")) fit({duration:0});
     }, 120);
   });
