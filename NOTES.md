@@ -12,6 +12,14 @@
 
 
 
+## GoatCounter site code on preview; production staged (2026-12-03, ~9:30 PM America/Chicago)
+
+The GoatCounter placeholder was replaced with the real site code `foodgapusa` (endpoint `https://foodgapusa.goatcounter.com/count`). Every page still loads count.js, but a hostname guard sets `window.goatcounter.no_onload` and `no_events` unless `location.hostname` is `www.foodgapusa.com`. Custom download/outbound tagging and the map CSV-blob counter use the same guard, so preview, localhost, and GitHub project URLs do not send counts.
+
+Preview was rebuilt and pushed (noindex + review banner kept). A headless check on 127.0.0.1 confirmed: the snippet loads without errors, outbound links (including the GitHub repo) and the county CSV download carry `data-goatcounter-click` tags, and no beacons were sent to `foodgapusa.goatcounter.com/count`.
+
+A production build for `USfoodgap/foodgapusa` was staged locally (GSC verification file and `CNAME www.foodgapusa.com` kept) and was **not pushed**. It is ready to publish when Brian says so.
+
 ## Clean live repo under USfoodgap, plus preview FAQ/analytics (2026-12-03, ~9:20 PM America/Chicago)
 
 The old live history was not clean: three commits were authored as `chrishouseholderuser <chrishouseholder2028@gmail.com>`, and the original LICENSE line was `Copyright (c) 2026 chrishouseholderuser`. A transfer would have kept that history public, so a fresh public repo was created instead.

@@ -27,7 +27,7 @@ BRAND = "The Food Gap"
 FOUNDER = "Chris H"
 CONTACT = "foodgap-feedback@agentmail.to"
 REPO_URL = "https://github.com/USfoodgap/foodgapusa"
-GOATCOUNTER_CODE = os.environ.get("FG_GOATCOUNTER_CODE", "GOATCOUNTER_CODE").strip() or "GOATCOUNTER_CODE"
+GOATCOUNTER_CODE = os.environ.get("FG_GOATCOUNTER_CODE", "foodgapusa").strip() or "foodgapusa"
 
 esc = lambda s: html.escape(str(s), quote=True)
 def slug(x): return re.sub(r"[^a-z0-9]+", "-", x.lower().replace("&", "and").replace("'", "")).strip("-")
@@ -120,10 +120,22 @@ CSS = open(os.path.join(ROOT, "generator", "style.css")).read()
 
 
 def analytics_tags():
-    """Cookie-free GoatCounter snippet plus outbound and download click events."""
+    """Cookie-free GoatCounter snippet plus outbound and download click events.
+
+    Counts only on www.foodgapusa.com. Preview, GitHub Pages project URLs, and
+    localhost set no_onload/no_events before count.js runs so visits are not sent.
+    """
     endpoint = "https://%s.goatcounter.com/count" % html.escape(GOATCOUNTER_CODE, quote=True)
     js = open(os.path.join(os.path.dirname(__file__), "analytics.js")).read()
+    # Config script is not async so it runs before count.js (which is async).
+    cfg = (
+        '<script>window.goatcounter=window.goatcounter||{};'
+        'window.goatcounter.no_onload=location.hostname!=="www.foodgapusa.com";'
+        'window.goatcounter.no_events=location.hostname!=="www.foodgapusa.com";'
+        '</script>\n'
+    )
     return (
+        cfg +
         '<script data-goatcounter="%s" async src="https://gc.zgo.at/count.js"></script>\n'
         '<script>%s</script>\n' % (endpoint, js)
     )
