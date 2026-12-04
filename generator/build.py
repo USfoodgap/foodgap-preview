@@ -919,6 +919,7 @@ Every state and county page states its numbers in plain HTML. County URLs follow
     readme_src = os.path.join(ROOT, "generator", "REPO-README-PROD.md" if PROD else "REPO-README.md")
     open(os.path.join(OUT, "README.md"), "w").write(open(readme_src).read())
     shutil.copyfile(os.path.join(ROOT, "generator", "LICENSE"), os.path.join(OUT, "LICENSE"))
+    shutil.copyfile(os.path.join(ROOT, "generator", "LICENCES.md"), os.path.join(OUT, "LICENCES.md"))
 
 if __name__ == "__main__":
     if os.path.isdir(OUT):
